@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-fill="page-title">Lesson title — Beginner interactive lesson</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f7f4ef;
+      --bg-accent: #e8f0ec;
+      --ink: #1c241f;
+      --muted: #4d5a52;
+      --brand: #0f6a4c;
+      --brand-ink: #073628;
+      --line: #c9d5cc;
+      --card: #fffdf9;
+      --warn: #7a4b00;
+      --focus: #0b5fff;
+      --max: 46rem;
+      --sans: "Source Sans 3", "Segoe UI", sans-serif;
+      --display: "Fraunces", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .step-panel, .progress-bar span { transition: none !important; animation: none !important; }
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #dceee4 0%, transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, #f0e6d8 0%, transparent 50%),
+        var(--bg);
+      line-height: 1.55;
+    }
+
+    a { color: var(--brand); }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+    .top {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(10px);
+      background: color-mix(in srgb, var(--bg) 86%, white);
+      border-bottom: 1px solid var(--line);
+    }
+    .top-inner {
+      max-width: 72rem; margin: 0 auto; padding: 0.75rem 1.25rem;
+      display: flex; gap: 1rem; align-items: center; justify-content: space-between;
+    }
+    .brand-block strong { font-family: var(--display); font-size: 1.05rem; }
+    .brand-block span { display: block; color: var(--muted); font-size: 0.85rem; }
+    .badge {
+      display: inline-block; margin-top: 0.25rem;
+      padding: 0.15rem 0.55rem; border-radius: 999px;
+      background: var(--bg-accent); color: var(--brand-ink);
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em;
+    }
+    nav.sections { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: flex-end; }
+    nav.sections a {
+      text-decoration: none; color: var(--muted);
+      padding: 0.3rem 0.55rem; border-radius: 0.4rem; font-size: 0.85rem;
+    }
+    nav.sections a[aria-current="true"] {
+      background: var(--brand); color: white;
+    }
+
+    main { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    .layout { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+    @media (min-width: 960px) {
+      .layout { grid-template-columns: 15rem 1fr; align-items: start; }
+      .side { position: sticky; top: 5.5rem; }
+    }
+
+    .side ol { margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: 0.9rem; }
+    .side a { text-decoration: none; }
+    .progress-bar {
+      height: 0.35rem; background: var(--line); border-radius: 999px; overflow: hidden; margin: 0.75rem 0 1rem;
+    }
+    .progress-bar span { display: block; height: 100%; width: 0%; background: var(--brand); transition: width 200ms ease; }
+
+    section.block {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 1.25rem 1.35rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+    section.block h2 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1.55rem;
+      margin: 0 0 0.75rem;
+      color: var(--brand-ink);
+    }
+    section.block h3 { margin-top: 1.25rem; font-size: 1.1rem; }
+    p { max-width: var(--max); }
+    .lede { font-size: 1.08rem; color: var(--muted); max-width: 40rem; }
+
+    .callout {
+      border-left: 4px solid var(--brand);
+      background: var(--bg-accent);
+      padding: 0.75rem 1rem;
+      margin: 1rem 0;
+      max-width: var(--max);
+    }
+    .callout.warn { border-left-color: var(--warn); background: #fff6e8; }
+
+    .cite { color: var(--muted); font-size: 0.92em; }
+    figure.diagram, figure.chart {
+      margin: 1rem 0 1.25rem; padding: 0.75rem;
+      border: 1px dashed var(--line); border-radius: 0.75rem; background: #fff;
+    }
+    figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 0.5rem; max-width: var(--max); }
+    .mermaid { margin: 0.25rem 0; overflow-x: auto; }
+
+    .stepper { display: grid; gap: 0.75rem; }
+    .step-controls { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .step-controls button {
+      font: inherit; cursor: pointer; border: 1px solid var(--line);
+      background: white; border-radius: 0.5rem; padding: 0.45rem 0.8rem;
+    }
+    .step-controls button.primary { background: var(--brand); color: white; border-color: var(--brand); }
+    .step-panel {
+      display: none; padding: 0.9rem 1rem; border-radius: 0.65rem;
+      background: var(--bg-accent); border: 1px solid var(--line); max-width: var(--max);
+    }
+    .step-panel.active { display: block; }
+
+    .glossary { display: grid; gap: 0.65rem; max-width: var(--max); }
+    .glossary dt { font-weight: 700; }
+    .glossary dd { margin: 0.15rem 0 0.35rem; color: var(--muted); }
+
+    details.quiz {
+      max-width: var(--max); margin: 0.65rem 0; padding: 0.65rem 0.85rem;
+      border: 1px solid var(--line); border-radius: 0.6rem; background: #fff;
+    }
+    details.quiz summary { cursor: pointer; font-weight: 600; }
+
+    table.coverage { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    table.coverage th, table.coverage td {
+      border: 1px solid var(--line); padding: 0.45rem 0.55rem; text-align: left; vertical-align: top;
+    }
+    table.coverage th { background: var(--bg-accent); }
+
+    footer.page-foot { color: var(--muted); font-size: 0.85rem; margin-top: 2rem; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand-block">
+        <strong data-fill="source-title">Source title</strong>
+        <span data-fill="source-byline">Authors · Year · Beginner interactive lesson</span>
+        <span class="badge">Absolute beginner path</span>
+      </div>
+      <nav class="sections" aria-label="Lesson sections">
+        <!-- data-fill: nav-links — keep hrefs in sync with section ids -->
+        <a href="#goals">Goals</a>
+        <a href="#glossary">Glossary</a>
+        <a href="#big-picture">Big picture</a>
+        <a href="#core">Core ideas</a>
+        <a href="#walkthrough">Walkthrough</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#check">Check</a>
+        <a href="#limits">Limits</a>
+        <a href="#sources">Sources</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="layout">
+      <aside class="side" aria-label="Progress">
+        <div class="progress-bar" aria-hidden="true"><span id="read-progress"></span></div>
+        <p><strong>On this page</strong></p>
+        <ol data-fill="side-toc">
+          <li><a href="#goals">Learning goals</a></li>
+          <li><a href="#glossary">Glossary</a></li>
+          <li><a href="#big-picture">Big picture</a></li>
+          <li><a href="#core">Core ideas</a></li>
+          <li><a href="#walkthrough">Walkthrough</a></li>
+          <li><a href="#evidence">Evidence</a></li>
+          <li><a href="#check">Check understanding</a></li>
+          <li><a href="#limits">Limits</a></li>
+          <li><a href="#sources">Sources and coverage</a></li>
+        </ol>
+      </aside>
+
+      <div class="content">
+        <section class="block" id="goals">
+          <h2>Learning goals</h2>
+          <p class="lede" data-fill="lede">Replace this lede with 2–3 complete sentences that state what the source is and why a beginner should care. Cite the motivation.</p>
+          <ul data-fill="goals-list">
+            <li>You will be able to explain the main claim in plain words.</li>
+            <li>You will be able to name the main parts of the method or argument.</li>
+            <li>You will be able to read the key result with its citation.</li>
+          </ul>
+        </section>
+
+        <section class="block" id="glossary">
+          <h2>Words you need first</h2>
+          <p>Each term below comes from the source. The definition stays close to how the authors use the word.</p>
+          <dl class="glossary" data-fill="glossary">
+            <dt>Term</dt>
+            <dd>Plain definition in one or two complete sentences. <span class="cite">(Author et al., Year, §x)</span></dd>
+          </dl>
+        </section>
+
+        <section class="block" id="big-picture">
+          <h2>Big picture</h2>
+          <p data-fill="big-picture-prose">Describe the overall system or argument in short complete sentences.</p>
+          <figure class="diagram">
+            <pre class="mermaid" data-fill="mermaid-overview">
+flowchart TB
+  A[Input from source] --> B[Core process]
+  B --> C[Output or claim]
+            </pre>
+            <figcaption data-fill="mermaid-overview-caption">
+              What to notice in this diagram. <span class="cite">(Author et al., Year, Fig. x or §y)</span>
+            </figcaption>
+            <details>
+              <summary>Text version of the diagram</summary>
+              <ol data-fill="mermaid-overview-alt">
+                <li>Input goes into the core process.</li>
+                <li>The core process produces the output or claim.</li>
+              </ol>
+            </details>
+          </figure>
+        </section>
+
+        <section class="block" id="core">
+          <h2>Core ideas</h2>
+          <!-- data-fill: core-sections — add h3 subsections with citations; keep source order when possible -->
+          <h3 id="core-1">Idea 1</h3>
+          <p>Teach the idea with STE-inspired complete sentences. <span class="cite">(Author et al., Year, §x)</span></p>
+          <div class="callout">
+            <strong>From the source:</strong>
+            <p>Optional short paraphrase or quote with citation.</p>
+          </div>
+        </section>
+
+        <section class="block" id="walkthrough">
+          <h2>How it works</h2>
+          <p data-fill="walkthrough-intro">Introduce the process the source describes. Then step through it.</p>
+          <div class="stepper" data-stepper>
+            <div class="step-controls">
+              <button type="button" data-step-prev>Previous</button>
+              <button type="button" class="primary" data-step-next>Next step</button>
+              <span data-step-label>Step 1</span>
+            </div>
+            <!-- data-fill: step-panels — one .step-panel per step; first has class active -->
+            <div class="step-panel active" data-step="1">
+              <p><strong>Step 1.</strong> Describe the first action or stage. <span class="cite">(Author et al., Year, §x)</span></p>
+            </div>
+            <div class="step-panel" data-step="2">
+              <p><strong>Step 2.</strong> Describe the next stage.</p>
+            </div>
+            <div class="step-panel" data-step="3">
+              <p><strong>Step 3.</strong> Describe the final stage or output.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="block" id="evidence">
+          <h2>What the source shows</h2>
+          <p data-fill="evidence-prose">Explain the evaluation setup or proof strategy in plain words with citations.</p>
+          <figure class="chart">
+            <canvas id="result-chart" height="120" aria-label="Results chart"></canvas>
+            <figcaption data-fill="chart-caption">
+              Chart of reported metrics. Replace toy numbers with source numbers. <span class="cite">(Author et al., Year, Table x)</span>
+            </figcaption>
+          </figure>
+          <script type="application/json" id="chart-data" data-fill="chart-json">
+            {
+              "type": "bar",
+              "title": "Replace with metric name",
+              "labels": ["Baseline", "Proposed"],
+              "values": [0, 0],
+              "yLabel": "Score"
+            }
+          </script>
+        </section>
+
+        <section class="block" id="check">
+          <h2>Check your understanding</h2>
+          <p>Answer from the lesson. Then open the answer to compare.</p>
+          <!-- data-fill: quiz-items -->
+          <details class="quiz">
+            <summary>Question 1: What is the main claim?</summary>
+            <p>Answer in complete sentences with a citation.</p>
+          </details>
+          <details class="quiz">
+            <summary>Question 2: Name the main parts of the method or argument.</summary>
+            <p>Answer.</p>
+          </details>
+        </section>
+
+        <section class="block" id="limits">
+          <h2>What to remember — and what the source does not claim</h2>
+          <ul data-fill="takeaways">
+            <li>Remember point one with citation.</li>
+          </ul>
+          <div class="callout warn">
+            <strong>Limits:</strong>
+            <p data-fill="limits-prose">State limitations from the source. If something is unknown, write that the source does not say it.</p>
+          </div>
+        </section>
+
+        <section class="block" id="sources">
+          <h2>Sources and coverage</h2>
+          <h3>Primary source</h3>
+          <p data-fill="bibliography">
+            Author, A., Author, B. (Year). Title. Venue or publisher. DOI or URL. File read: path-or-url. Accessed: YYYY-MM-DD.
+          </p>
+          <h3>Coverage report</h3>
+          <table class="coverage">
+            <thead>
+              <tr><th>Source unit</th><th>Status</th><th>Lesson anchor</th><th>Notes</th></tr>
+            </thead>
+            <tbody data-fill="coverage-rows">
+              <tr>
+                <td>Abstract</td>
+                <td>taught</td>
+                <td><a href="#goals">#goals</a></td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <footer class="page-foot">
+          Built as an interactive beginner lesson. Prose follows ASD-STE100-inspired rules with complete English sentences.
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script>
+    mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "strict" });
+    mermaid.run({ querySelector: ".mermaid" });
+
+    (function stepper() {
+      const root = document.querySelector("[data-stepper]");
+      if (!root) return;
+      const panels = [...root.querySelectorAll(".step-panel")];
+      const label = root.querySelector("[data-step-label]");
+      let i = Math.max(0, panels.findIndex((p) => p.classList.contains("active")));
+      function show(next) {
+        i = (next + panels.length) % panels.length;
+        panels.forEach((p, idx) => p.classList.toggle("active", idx === i));
+        if (label) label.textContent = "Step " + (i + 1) + " of " + panels.length;
+      }
+      root.querySelector("[data-step-prev]")?.addEventListener("click", () => show(i - 1));
+      root.querySelector("[data-step-next]")?.addEventListener("click", () => show(i + 1));
+      show(i);
+    })();
+
+    (function chart() {
+      const raw = document.getElementById("chart-data");
+      const canvas = document.getElementById("result-chart");
+      if (!raw || !canvas || typeof Chart === "undefined") return;
+      let data;
+      try { data = JSON.parse(raw.textContent); } catch { return; }
+      if (!data.values || data.values.every((v) => v === 0)) return;
+      new Chart(canvas, {
+        type: data.type || "bar",
+        data: {
+          labels: data.labels || [],
+          datasets: [{
+            label: data.title || "Result",
+            data: data.values || [],
+            backgroundColor: "#0f6a4c"
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false }, title: { display: true, text: data.title || "" } },
+          scales: {
+            y: { title: { display: true, text: data.yLabel || "" }, beginAtZero: true }
+          }
+        }
+      });
+    })();
+
+    (function progress() {
+      const bar = document.getElementById("read-progress");
+      const links = [...document.querySelectorAll("nav.sections a")];
+      const sections = links
+        .map((a) => document.querySelector(a.getAttribute("href")))
+        .filter(Boolean);
+      function onScroll() {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
+        if (bar) bar.style.width = pct + "%";
+        let current = sections[0];
+        for (const sec of sections) {
+          if (sec.getBoundingClientRect().top <= 120) current = sec;
+        }
+        links.forEach((a) => {
+          const active = current && a.getAttribute("href") === "#" + current.id;
+          a.setAttribute("aria-current", active ? "true" : "false");
+        });
+      }
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
+</body>
+</html>

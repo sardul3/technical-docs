@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DDIA 2e Ch.1 — Trade-offs playground</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap" />
+  <style>
+    :root {
+      --bg: #f3efe6;
+      --ink: #1a221c;
+      --muted: #5a675f;
+      --brand: #0d6b4c;
+      --brand-2: #c45c26;
+      --line: #d2c9c4;
+      --panel: #fffdf8;
+      --good: #0d6b4c;
+      --bad: #9b2c2c;
+      --focus: #0b5fff;
+      --sans: "Source Sans 3", "Segoe UI", sans-serif;
+      --display: "Fraunces", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(900px 420px at 0% 0%, #d9eee3 0%, transparent 55%),
+        radial-gradient(700px 380px at 100% 8%, #f4e0cc 0%, transparent 50%),
+        var(--bg);
+      line-height: 1.5;
+    }
+    a { color: var(--brand); }
+    button, .chip {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid #c9d5cc;
+      background: #fff;
+      border-radius: 0.65rem;
+      padding: 0.55rem 0.85rem;
+    }
+    button.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    button:focus-visible, a:focus-visible, .chip:focus-visible, .flip:focus-visible {
+      outline: 3px solid var(--focus); outline-offset: 2px;
+    }
+
+    .hero {
+      max-width: 58rem;
+      margin: 0 auto;
+      padding: 1.5rem 1.2rem 0.5rem;
+    }
+    .hero .eyebrow {
+      display: inline-block;
+      background: #e5f3ec;
+      color: var(--brand);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      animation: pop-in 500ms ease both;
+    }
+    .hero h1 {
+      font-family: var(--display);
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      line-height: 1.15;
+      margin: 0.7rem 0 0.5rem;
+      max-width: 16ch;
+      animation: rise 700ms ease both;
+    }
+    .hero p {
+      color: var(--muted);
+      max-width: 36rem;
+      animation: rise 700ms ease 80ms both;
+    }
+    .xp {
+      display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;
+      margin-top: 1rem;
+      animation: rise 700ms ease 120ms both;
+    }
+    .xp-bar {
+      flex: 1; min-width: 12rem; height: 0.7rem;
+      background: #ddd6c8; border-radius: 999px; overflow: hidden;
+    }
+    .xp-bar > span {
+      display: block; height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--brand), #2f9e74);
+      transition: width 400ms ease;
+    }
+    .xp strong { font-variant-numeric: tabular-nums; }
+
+    .stage {
+      max-width: 58rem;
+      margin: 0 auto;
+      padding: 0.75rem 1.2rem 4rem;
+      display: grid;
+      gap: 1rem;
+    }
+    .scene {
+      background: var(--panel);
+      border: 1px solid #d7cfc0;
+      border-radius: 1.15rem;
+      padding: 1.1rem 1.15rem 1.25rem;
+      box-shadow: 0 10px 30px rgba(40, 30, 10, 0.04);
+      transform-origin: center top;
+      animation: scene-in 550ms ease both;
+    }
+    .scene h2 {
+      font-family: var(--display);
+      margin: 0 0 0.35rem;
+      font-size: 1.45rem;
+      color: #0c3d2d;
+    }
+    .scene .beat { color: var(--muted); margin: 0 0 0.9rem; max-width: 40rem; }
+    .cite { color: #7a857e; font-size: 0.86em; }
+
+    .map {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+    @media (min-width: 720px) {
+      .map { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .map a {
+      text-decoration: none;
+      color: inherit;
+      border: 1px solid #d7cfc0;
+      border-radius: 0.9rem;
+      padding: 0.8rem;
+      background: #fff;
+      min-height: 5.5rem;
+      display: grid;
+      align-content: space-between;
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+    .map a:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(0,0,0,0.06); }
+    .map .n {
+      width: 1.5rem; height: 1.5rem; border-radius: 999px;
+      display: grid; place-items: center;
+      background: #e8f3ec; color: var(--brand); font-weight: 700; font-size: 0.8rem;
+    }
+    .map strong { display: block; font-size: 0.95rem; margin-top: 0.45rem; }
+
+    .flips {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+      gap: 0.65rem;
+      perspective: 1000px;
+    }
+    .flip {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      height: 7.2rem;
+      position: relative;
+    }
+    .flip-inner {
+      position: absolute; inset: 0;
+      border-radius: 0.9rem;
+      transform-style: preserve-3d;
+      transition: transform 520ms cubic-bezier(.2,.8,.2,1);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+    }
+    .flip.is-flipped .flip-inner { transform: rotateY(180deg); }
+    .face {
+      position: absolute; inset: 0;
+      backface-visibility: hidden;
+      border-radius: 0.9rem;
+      border: 1px solid #d7cfc0;
+      padding: 0.75rem;
+      display: grid;
+      align-content: center;
+      text-align: left;
+    }
+    .face.front { background: #123d31; color: #f4fff9; }
+    .face.back { background: #fff; color: var(--ink); transform: rotateY(180deg); font-size: 0.88rem; }
+    .face small { opacity: 0.75; }
+
+    .toggle-row {
+      display: inline-flex;
+      background: #efe8da;
+      border-radius: 999px;
+      padding: 0.2rem;
+      gap: 0.15rem;
+      margin-bottom: 0.85rem;
+    }
+    .toggle-row button {
+      border: 0;
+      background: transparent;
+      border-radius: 999px;
+      padding: 0.45rem 0.9rem;
+    }
+    .toggle-row button[aria-pressed="true"] {
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      font-weight: 700;
+    }
+    .compare-board {
+      display: grid;
+      gap: 0.75rem;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 700px) {
+      .compare-board { grid-template-columns: 1fr 1fr; }
+    }
+    .side-pane {
+      border: 1px solid #d7cfc0;
+      border-radius: 1rem;
+      padding: 0.9rem;
+      background: #fff;
+      min-height: 11rem;
+      transition: opacity 220ms ease, transform 220ms ease, filter 220ms ease;
+    }
+    .side-pane.dim { opacity: 0.35; filter: grayscale(0.4); transform: scale(0.98); }
+    .side-pane h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+    .pulse-list { margin: 0; padding-left: 1.1rem; }
+    .pulse-list li {
+      margin: 0.35rem 0;
+      animation: list-in 420ms ease both;
+    }
+
+    .pipeline {
+      position: relative;
+      border: 1px dashed #cbbfaa;
+      border-radius: 1rem;
+      padding: 1rem 0.75rem 1.4rem;
+      background: linear-gradient(180deg, #fffefb, #f7f1e6);
+      overflow: hidden;
+    }
+    .pipe-track {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.4rem;
+      position: relative;
+      z-index: 1;
+    }
+    .pipe-node {
+      text-align: center;
+      background: #fff;
+      border: 1px solid #d7cfc0;
+      border-radius: 0.8rem;
+      padding: 0.7rem 0.35rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: border-color 200ms ease, transform 200ms ease, background 200ms ease;
+    }
+    .pipe-node.active {
+      border-color: var(--brand);
+      background: #e8f6ef;
+      transform: translateY(-4px);
+    }
+    .packet {
+      position: absolute;
+      top: 1.15rem;
+      left: 6%;
+      width: 1.15rem;
+      height: 1.15rem;
+      border-radius: 0.3rem;
+      background: var(--brand-2);
+      box-shadow: 0 0 0 0 rgba(196,92,38,0.5);
+      z-index: 2;
+      animation: packet-glow 1.4s ease-in-out infinite;
+      transition: left 650ms cubic-bezier(.2,.8,.2,1), top 650ms ease;
+    }
+    .pipe-controls { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.9rem; align-items: center; }
+
+    .sor-game {
+      display: grid;
+      gap: 0.55rem;
+    }
+    .sor-item {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 0.4rem;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #d7cfc0;
+      border-radius: 0.8rem;
+      padding: 0.55rem 0.65rem;
+    }
+    .sor-item.correct { border-color: var(--good); background: #eef8f2; animation: correct-flash 500ms ease; }
+    .sor-item.wrong { border-color: var(--bad); background: #fceeee; animation: shake 420ms ease; }
+    .sor-item button { padding: 0.35rem 0.55rem; font-size: 0.85rem; }
+
+    .spectrum {
+      margin: 0.5rem 0 0.25rem;
+    }
+    .spectrum input[type="range"] {
+      width: 100%;
+      accent-color: var(--brand);
+    }
+    .spectrum-labels {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .spectrum-card {
+      margin-top: 0.75rem;
+      border-left: 4px solid var(--brand);
+      background: #eef6f1;
+      padding: 0.75rem 0.9rem;
+      border-radius: 0 0.75rem 0.75rem 0;
+      animation: rise 350ms ease both;
+    }
+
+    .decision {
+      display: grid;
+      gap: 0.7rem;
+    }
+    .decision .prompt {
+      background: #123d31;
+      color: #f3fff9;
+      border-radius: 1rem;
+      padding: 1rem;
+      min-height: 5.5rem;
+      animation: rise 320ms ease both;
+    }
+    .decision .choices { display: grid; gap: 0.45rem; }
+    @media (min-width: 640px) {
+      .decision .choices { grid-template-columns: 1fr 1fr; }
+    }
+    .choice {
+      text-align: left;
+      background: #fff;
+      border: 1px solid #d7cfc0;
+      transition: transform 150ms ease, border-color 150ms ease;
+    }
+    .choice:hover { transform: translateY(-2px); border-color: var(--brand); }
+    .decision .result {
+      border: 1px solid #d7cfc0;
+      border-radius: 0.9rem;
+      padding: 0.8rem;
+      background: #fffaf1;
+      display: none;
+    }
+    .decision .result.show { display: block; animation: rise 300ms ease both; }
+
+    .privacy-meter {
+      display: grid;
+      gap: 0.55rem;
+    }
+    .meter-row {
+      display: grid;
+      grid-template-columns: 8rem 1fr auto;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .meter-track {
+      height: 0.65rem;
+      background: #e4ddd0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-track > i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #2f9e74, var(--brand-2));
+      transition: width 700ms cubic-bezier(.2,.8,.2,1);
+    }
+
+    details.deep {
+      margin-top: 0.75rem;
+      border-top: 1px dashed #d7cfc0;
+      padding-top: 0.55rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    details.deep summary {
+      cursor: pointer;
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .quiz-live {
+      display: grid;
+      gap: 0.55rem;
+    }
+    .quiz-live .q {
+      border: 1px solid #d7cfc0;
+      border-radius: 0.9rem;
+      padding: 0.8rem;
+      background: #fff;
+    }
+    .quiz-live .opts { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.55rem; }
+    .quiz-live .feedback {
+      min-height: 1.3rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .footer-note {
+      max-width: 58rem;
+      margin: 0 auto;
+      padding: 0 1.2rem 2.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .burst {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 50;
+    }
+    .burst i {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      top: 40%;
+      left: 50%;
+      opacity: 0;
+      animation: burst 900ms ease-out forwards;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scene-in {
+      from { opacity: 0; transform: translateY(16px) scale(0.985); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes pop-in {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes list-in {
+      from { opacity: 0; transform: translateX(-6px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes packet-glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(196,92,38,0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(196,92,38,0); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    @keyframes correct-flash {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+    @keyframes burst {
+      0% { opacity: 1; transform: translate(0,0) rotate(0); }
+      100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(180deg); }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <span class="eyebrow">Playable lesson · DDIA 2e · Chapter 1</span>
+    <h1>There are no solutions. Only trade-offs.</h1>
+    <p>
+      Tap, flip, and steer data through the chapter.
+      Short beats first. Deep text stays behind the curtain.
+      <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1)</span>
+    </p>
+    <div class="xp" aria-live="polite">
+      <div class="xp-bar" aria-hidden="true"><span id="xp-fill"></span></div>
+      <strong><span id="xp-count">0</span> / 8 scenes cleared</strong>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="scene" id="map" data-scene>
+      <h2>Choose your route</h2>
+      <p class="beat">Four trade-off axes shape Chapter 1. Jump around. Clear scenes to fill the bar.</p>
+      <div class="map">
+        <a href="#blocks"><span class="n">1</span><strong>Building blocks</strong></a>
+        <a href="#oltp"><span class="n">2</span><strong>OLTP vs OLAP</strong></a>
+        <a href="#etl"><span class="n">3</span><strong>ETL pipeline</strong></a>
+        <a href="#sor"><span class="n">4</span><strong>Source of truth</strong></a>
+        <a href="#cloud"><span class="n">5</span><strong>Cloud dial</strong></a>
+        <a href="#decide"><span class="n">6</span><strong>Distribute?</strong></a>
+        <a href="#privacy"><span class="n">7</span><strong>Privacy meter</strong></a>
+        <a href="#boss"><span class="n">8</span><strong>Boss quiz</strong></a>
+      </div>
+    </section>
+
+    <section class="scene" id="blocks" data-scene data-clear="flip">
+      <h2>Building blocks</h2>
+      <p class="beat">Flip each tile. These are the common pieces of a data-intensive app.</p>
+      <div class="flips" id="flip-grid">
+        <button class="flip" type="button" data-term="Database">
+          <span class="flip-inner">
+            <span class="face front">Database<br><small>tap</small></span>
+            <span class="face back">Store data so you can find it later. <span class="cite">(ch. 1 open)</span></span>
+          </span>
+        </button>
+        <button class="flip" type="button" data-term="Cache">
+          <span class="flip-inner">
+            <span class="face front">Cache<br><small>tap</small></span>
+            <span class="face back">Remember an expensive result to speed up reads.</span>
+          </span>
+        </button>
+        <button class="flip" type="button" data-term="Search">
+          <span class="flip-inner">
+            <span class="face front">Search index<br><small>tap</small></span>
+            <span class="face back">Filter or find data by keyword and other fields.</span>
+          </span>
+        </button>
+        <button class="flip" type="button" data-term="Stream">
+          <span class="flip-inner">
+            <span class="face front">Stream processing<br><small>tap</small></span>
+            <span class="face back">Handle events and changes as soon as they happen.</span>
+          </span>
+        </button>
+        <button class="flip" type="button" data-term="Batch">
+          <span class="flip-inner">
+            <span class="face front">Batch processing<br><small>tap</small></span>
+            <span class="face back">Periodically crunch a large pile of stored data.</span>
+          </span>
+        </button>
+      </div>
+      <p class="beat" id="flip-status" style="margin-top:0.8rem;">Flipped 0 / 5</p>
+      <details class="deep">
+        <summary>Dig deeper</summary>
+        <p>A data-intensive app is hard mainly because of data volume, change, consistency, and availability. You glue standard tools with application code. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, open)</span></p>
+      </details>
+    </section>
+
+    <section class="scene" id="oltp" data-scene data-clear="toggle">
+      <h2>OLTP vs OLAP</h2>
+      <p class="beat">Toggle the mode. Watch which side lights up.</p>
+      <div class="toggle-row" role="group" aria-label="Workload mode">
+        <button type="button" id="btn-oltp" aria-pressed="true">OLTP live app</button>
+        <button type="button" id="btn-olap" aria-pressed="false">OLAP analytics</button>
+      </div>
+      <div class="compare-board">
+        <article class="side-pane" id="pane-oltp">
+          <h3>Operational / OLTP</h3>
+          <ul class="pulse-list">
+            <li>Point query by key</li>
+            <li>Create, update, delete one record</li>
+            <li>Fixed queries in app code</li>
+            <li>Latest state of the world</li>
+            <li>Often gigabytes to terabytes</li>
+          </ul>
+        </article>
+        <article class="side-pane dim" id="pane-olap">
+          <h3>Analytical / OLAP</h3>
+          <ul class="pulse-list">
+            <li>Aggregate over many records</li>
+            <li>Bulk import or event stream</li>
+            <li>Ad-hoc exploration by analysts</li>
+            <li>History of events over time</li>
+            <li>Often terabytes to petabytes</li>
+          </ul>
+        </article>
+      </div>
+      <p class="cite">Table 1-1 paraphrase · Kleppmann &amp; Riccomini, 2026, ch. 1</p>
+      <details class="deep">
+        <summary>Dig deeper</summary>
+        <p>Operational systems create and change data for users. Analytical systems keep a read-only copy for reports and science. Keep them separate so heavy analytics do not slow live traffic. <span class="cite">(ch. 1, Operational Versus Analytical Systems)</span></p>
+      </details>
+    </section>
+
+    <section class="scene" id="etl" data-scene data-clear="pipeline">
+      <h2>Play the ETL pipeline</h2>
+      <p class="beat">Press Play. A data packet moves from operational stores into the warehouse.</p>
+      <div class="pipeline" id="pipeline">
+        <div class="packet" id="packet" aria-hidden="true"></div>
+        <div class="pipe-track">
+          <div class="pipe-node" data-step="0">OLTP sources</div>
+          <div class="pipe-node" data-step="1">Extract</div>
+          <div class="pipe-node" data-step="2">Transform</div>
+          <div class="pipe-node" data-step="3">Warehouse</div>
+        </div>
+        <div class="pipe-controls">
+          <button type="button" class="primary" id="pipe-play">Play</button>
+          <button type="button" id="pipe-reset">Reset</button>
+          <span id="pipe-caption">Waiting at the sources…</span>
+        </div>
+      </div>
+      <details class="deep">
+        <summary>Dig deeper</summary>
+        <p>A data warehouse holds a read-only analytical copy. ETL means extract, transform, load. ELT swaps the last two steps. A data lake keeps raw files without one forced schema. <span class="cite">(ch. 1, Data Warehousing; Fig. 1-1)</span></p>
+      </details>
+    </section>
+
+    <section class="scene" id="sor" data-scene data-clear="sor">
+      <h2>Source of truth game</h2>
+      <p class="beat">Tap <strong>Record</strong> or <strong>Derived</strong> for each item. Get four right to clear the scene.</p>
+      <div class="sor-game" id="sor-game">
+        <div class="sor-item" data-ans="record">
+          <span>Primary orders database where new orders are written first</span>
+          <button type="button" data-pick="record">Record</button>
+          <button type="button" data-pick="derived">Derived</button>
+        </div>
+        <div class="sor-item" data-ans="derived">
+          <span>Redis cache of recent product pages</span>
+          <button type="button" data-pick="record">Record</button>
+          <button type="button" data-pick="derived">Derived</button>
+        </div>
+        <div class="sor-item" data-ans="derived">
+          <span>Search index built from product documents</span>
+          <button type="button" data-pick="record">Record</button>
+          <button type="button" data-pick="derived">Derived</button>
+        </div>
+        <div class="sor-item" data-ans="derived">
+          <span>Data warehouse copy used by BI dashboards</span>
+          <button type="button" data-pick="record">Record</button>
+          <button type="button" data-pick="derived">Derived</button>
+        </div>
+        <div class="sor-item" data-ans="derived">
+          <span>Machine learning model trained on purchase history</span>
+          <button type="button" data-pick="record">Record</button>
+          <button type="button" data-pick="derived">Derived</button>
+        </div>
+      </div>
+      <p class="beat" id="sor-score">Score 0 / 5</p>
+      <details class="deep">
+        <summary>Dig deeper</summary>
+        <p>A system of record is the authoritative copy. Derived data is transformed from it and can be rebuilt. The tool does not decide the role. Your use of the tool decides the role. <span class="cite">(ch. 1, Systems of Record and Derived Data)</span></p>
+      </details>
+    </section>
+
+    <section class="scene" id="cloud" data-scene data-clear="slider">
+      <h2>Cloud dial</h2>
+      <p class="beat">Slide from full control to full outsourcing. Read how the trade-off shifts.</p>
+      <div class="spectrum">
+        <input id="cloud-range" type="range" min="0" max="3" step="1" value="1" aria-label="Cloud versus self-hosting spectrum" />
+        <div class="spectrum-labels">
+          <span>Build &amp; run yourself</span>
+          <span>Managed / SaaS</span>
+        </div>
+        <div class="spectrum-card" id="cloud-card"></div>
+      </div>
+      <details class="deep">
+        <summary>Dig deeper</summary>
+        <p>Cloud native systems often separate storage and compute. Object storage hides disks. Local VM disks can act like temporary caches. Operations still matter for cost, quotas, security, and integration. <span class="cite">(ch. 1, Cloud Versus Self-Hosting; Cloud Native)</span></p>
+      </details>
+    </section>
+
+    <section class="scene" id="decide" data-scene data-clear="decision">
+      <h2>Should you distribute?</h2>
+      <p class="beat">Answer three prompts. The chapter says: distribute for a reason, not by default.</p>
+      <div class="decision" id="decision">
+        <div class="prompt" id="decision-prompt"></div>
+        <div class="choices" id="decision-choices"></div>
+        <div class="result" id="decision-result"></div>
+      </div>
+      <details class="deep">
+        <summary>Dig deeper</summary>
+        <p>Networks fail and time out. More nodes are not always faster. Microservices mainly solve a people problem in large orgs. Each service usually owns its own database. <span class="cite">(ch. 1, Distributed Versus Single-Node; Microservices)</span></p>
+      </details>
+    </section>
+
+    <section class="scene" id="privacy" data-scene data-clear="privacy">
+      <h2>Privacy meter</h2>
+      <p class="beat">Add each risk. Watch the true cost of keeping personal data climb.</p>
+      <div class="privacy-meter" id="privacy-meter">
+        <div class="meter-row"><span>Storage bill</span><div class="meter-track"><i data-w="22"></i></div><button type="button" data-add>Add</button></div>
+        <div class="meter-row"><span>Breach risk</span><div class="meter-track"><i data-w="48"></i></div><button type="button" data-add>Add</button></div>
+        <div class="meter-row"><span>Fines / audits</span><div class="meter-track"><i data-w="61"></i></div><button type="button" data-add>Add</button></div>
+        <div class="meter-row"><span>User harm</span><div class="meter-track"><i data-w="74"></i></div><button type="button" data-add>Add</button></div>
+      </div>
+      <p class="beat" id="privacy-msg">Start with the storage bill only. Then reveal the rest.</p>
+      <details class="deep">
+        <summary>Dig deeper</summary>
+        <p>GDPR-style rules include erasure rights and purpose limits. Data minimization fights the habit of keeping everything “just in case.” Architecture must respect people’s rights, not only business goals. <span class="cite">(ch. 1, Data Systems, Law, and Society)</span></p>
+      </details>
+    </section>
+
+    <section class="scene" id="boss" data-scene data-clear="boss">
+      <h2>Boss quiz</h2>
+      <p class="beat">Three quick hits. Instant feedback. No essay answers.</p>
+      <div class="quiz-live" id="boss-quiz"></div>
+      <details class="deep">
+        <summary>Coverage &amp; sources</summary>
+        <p>
+          Kleppmann, M., &amp; Riccomini, C. (2026). <em>Designing Data-Intensive Applications</em> (2nd ed.), Chapter 1.
+          This playground paraphrases the chapter for beginners. It is not a reprint of the book.
+        </p>
+        <p>All Chapter 1 units are represented as interactive scenes. Chapters 2–14 stay out of scope.</p>
+      </details>
+    </section>
+  </main>
+
+  <p class="footer-note">Prefer reduced motion? Your system setting turns big animations into simple cuts. Need the long-form notes? Use each “Dig deeper” panel.</p>
+  <div class="burst" id="burst" aria-hidden="true"></div>
+
+  <script>
+    const cleared = new Set();
+    const xpFill = document.getElementById("xp-fill");
+    const xpCount = document.getElementById("xp-count");
+    const TOTAL = 8;
+
+    function bumpXp(id) {
+      if (cleared.has(id)) return;
+      cleared.add(id);
+      const n = cleared.size;
+      xpCount.textContent = String(n);
+      xpFill.style.width = ((n / TOTAL) * 100) + "%";
+      if (n === TOTAL) celebrate();
+    }
+
+    function celebrate() {
+      const root = document.getElementById("burst");
+      root.innerHTML = "";
+      for (let i = 0; i < 28; i++) {
+        const el = document.createElement("i");
+        const angle = (Math.PI * 2 * i) / 28;
+        const dist = 80 + Math.random() * 140;
+        el.style.setProperty("--x", Math.cos(angle) * dist + "px");
+        el.style.setProperty("--y", Math.sin(angle) * dist + "px");
+        el.style.background = i % 2 ? "#0d6b4c" : "#c45c26";
+        el.style.left = (40 + Math.random() * 20) + "%";
+        el.style.animationDelay = (Math.random() * 120) + "ms";
+        root.appendChild(el);
+      }
+    }
+
+    // Observe scenes entering view for subtle re-trigger of animation class
+    const scenes = [...document.querySelectorAll(".scene")];
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) e.target.style.animation = "scene-in 550ms ease both";
+      });
+    }, { threshold: 0.18 });
+    scenes.forEach((s) => io.observe(s));
+
+    // Flips
+    const flips = [...document.querySelectorAll(".flip")];
+    const flipStatus = document.getElementById("flip-status");
+    const flipped = new Set();
+    flips.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        btn.classList.toggle("is-flipped");
+        if (btn.classList.contains("is-flipped")) flipped.add(btn.dataset.term);
+        flipStatus.textContent = "Flipped " + flipped.size + " / 5";
+        if (flipped.size === 5) bumpXp("blocks");
+      });
+    });
+
+    // OLTP / OLAP toggle
+    const btnOltp = document.getElementById("btn-oltp");
+    const btnOlap = document.getElementById("btn-olap");
+    const paneOltp = document.getElementById("pane-oltp");
+    const paneOlap = document.getElementById("pane-olap");
+    function setMode(mode) {
+      const oltp = mode === "oltp";
+      btnOltp.setAttribute("aria-pressed", String(oltp));
+      btnOlap.setAttribute("aria-pressed", String(!oltp));
+      paneOltp.classList.toggle("dim", !oltp);
+      paneOlap.classList.toggle("dim", oltp);
+      bumpXp("oltp");
+    }
+    btnOltp.addEventListener("click", () => setMode("oltp"));
+    btnOlap.addEventListener("click", () => setMode("olap"));
+
+    // ETL pipeline
+    const captions = [
+      "Waiting at the sources…",
+      "Extracting from OLTP and SaaS APIs…",
+      "Transforming into an analysis-friendly shape…",
+      "Loaded into the warehouse for analysts."
+    ];
+    const leftStops = ["6%", "30%", "55%", "80%"];
+    const packet = document.getElementById("packet");
+    const nodes = [...document.querySelectorAll(".pipe-node")];
+    const pipeCaption = document.getElementById("pipe-caption");
+    let pipeTimer = null;
+    let pipeStep = 0;
+    function renderPipe(step) {
+      pipeStep = step;
+      packet.style.left = leftStops[step];
+      nodes.forEach((n) => n.classList.toggle("active", Number(n.dataset.step) === step));
+      pipeCaption.textContent = captions[step];
+      if (step === 3) bumpXp("etl");
+    }
+    document.getElementById("pipe-play").addEventListener("click", () => {
+      clearInterval(pipeTimer);
+      renderPipe(0);
+      let s = 0;
+      pipeTimer = setInterval(() => {
+        s += 1;
+        if (s > 3) { clearInterval(pipeTimer); return; }
+        renderPipe(s);
+      }, 900);
+    });
+    document.getElementById("pipe-reset").addEventListener("click", () => {
+      clearInterval(pipeTimer);
+      renderPipe(0);
+    });
+    renderPipe(0);
+
+    // System of record game
+    let sorScore = 0;
+    const sorScoreEl = document.getElementById("sor-score");
+    document.querySelectorAll(".sor-item").forEach((item) => {
+      item.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (item.dataset.locked) return;
+          const ok = btn.dataset.pick === item.dataset.ans;
+          item.classList.remove("correct", "wrong");
+          item.classList.add(ok ? "correct" : "wrong");
+          if (ok) {
+            item.dataset.locked = "1";
+            sorScore += 1;
+            sorScoreEl.textContent = "Score " + sorScore + " / 5";
+            if (sorScore >= 4) bumpXp("sor");
+          }
+        });
+      });
+    });
+
+    // Cloud spectrum
+    const cloudCopy = [
+      {
+        title: "Self-host / in-house",
+        body: "You write or install the software and run it yourself. More control. More operational work."
+      },
+      {
+        title: "Off-the-shelf on your machines or VMs",
+        body: "You deploy known software on infrastructure you control. A middle ground on Figure 1-2."
+      },
+      {
+        title: "Managed cloud service",
+        body: "The vendor runs the system. Faster when load swings or skills are thin. Less visibility when things break."
+      },
+      {
+        title: "SaaS API only",
+        body: "You call a vendor interface. Least control. Highest lock-in risk if APIs diverge."
+      }
+    ];
+    const cloudRange = document.getElementById("cloud-range");
+    const cloudCard = document.getElementById("cloud-card");
+    function renderCloud() {
+      const item = cloudCopy[Number(cloudRange.value)];
+      cloudCard.innerHTML = "<strong>" + item.title + "</strong><p style='margin:0.35rem 0 0'>" + item.body + " <span class='cite'>(ch. 1, Cloud Versus Self-Hosting)</span></p>";
+      bumpXp("cloud");
+    }
+    cloudRange.addEventListener("input", renderCloud);
+    renderCloud();
+
+    // Decision tree
+    const decisionSteps = [
+      {
+        q: "Do users on different devices already talk over the network?",
+        a: [
+          { t: "Yes — phones, browsers, many clients", r: "The system is already distributed. Plan for timeouts and retries." },
+          { t: "No — one machine could hold it", r: "Distribution is optional so far. Keep asking." }
+        ]
+      },
+      {
+        q: "Must the app survive one machine dying?",
+        a: [
+          { t: "Yes — high availability matters", r: "Redundant nodes can hide some faults. Cost and complexity rise." },
+          { t: "No — short downtime is fine", r: "A single strong node may still win on simplicity." }
+        ]
+      },
+      {
+        q: "Is the data or load bigger than one large machine?",
+        a: [
+          { t: "Yes — it no longer fits", r: "Scale out carefully. More nodes are not always faster." },
+          { t: "No — one box still fits", r: "Chapter 1 advice: do not rush to distribute." }
+        ]
+      }
+    ];
+    let dStep = 0;
+    const dPrompt = document.getElementById("decision-prompt");
+    const dChoices = document.getElementById("decision-choices");
+    const dResult = document.getElementById("decision-result");
+    function renderDecision() {
+      const step = decisionSteps[dStep];
+      dPrompt.textContent = "Prompt " + (dStep + 1) + " of 3 — " + step.q;
+      dChoices.innerHTML = "";
+      dResult.classList.remove("show");
+      step.a.forEach((choice) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice";
+        b.textContent = choice.t;
+        b.addEventListener("click", () => {
+          dResult.textContent = choice.r + " (ch. 1, Distributed Versus Single-Node Systems)";
+          dResult.classList.add("show");
+          if (dStep < decisionSteps.length - 1) {
+            setTimeout(() => { dStep += 1; renderDecision(); }, 700);
+          } else {
+            bumpXp("decide");
+          }
+        });
+        dChoices.appendChild(b);
+      });
+    }
+    renderDecision();
+
+    // Privacy meter
+    let privacyAdds = 0;
+    const privacyMsg = document.getElementById("privacy-msg");
+    document.querySelectorAll("#privacy-meter [data-add]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const bar = btn.parentElement.querySelector("i");
+        bar.style.width = bar.dataset.w + "%";
+        btn.disabled = true;
+        btn.textContent = "Added";
+        privacyAdds += 1;
+        privacyMsg.textContent = privacyAdds + " cost layers revealed.";
+        if (privacyAdds >= 3) bumpXp("privacy");
+      });
+    });
+
+    // Boss quiz
+    const bossItems = [
+      {
+        q: "What is a data-intensive application?",
+        opts: [
+          { t: "One limited mainly by CPU math", ok: false },
+          { t: "One where managing data is a primary challenge", ok: true },
+          { t: "Any app that uses JSON", ok: false }
+        ],
+        why: "Chapter 1 contrasts data-intensive with compute-intensive work."
+      },
+      {
+        q: "A cache of product pages is usually…",
+        opts: [
+          { t: "A system of record", ok: false },
+          { t: "Derived data", ok: true },
+          { t: "Neither, ever", ok: false }
+        ],
+        why: "Derived data can be rebuilt from the authoritative source."
+      },
+      {
+        q: "Microservices mainly help…",
+        opts: [
+          { t: "Tiny teams avoid all complexity", ok: false },
+          { t: "Large orgs reduce coordination between teams", ok: true },
+          { t: "Delete the need for operations", ok: false }
+        ],
+        why: "The chapter calls them a technical solution to a people problem."
+      }
+    ];
+    const boss = document.getElementById("boss-quiz");
+    let bossScore = 0;
+    bossItems.forEach((item, idx) => {
+      const wrap = document.createElement("div");
+      wrap.className = "q";
+      wrap.innerHTML = "<strong>" + (idx + 1) + ". " + item.q + "</strong>";
+      const opts = document.createElement("div");
+      opts.className = "opts";
+      const feedback = document.createElement("div");
+      feedback.className = "feedback";
+      item.opts.forEach((opt) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = opt.t;
+        b.addEventListener("click", () => {
+          if (wrap.dataset.done) return;
+          wrap.dataset.done = "1";
+          if (opt.ok) {
+            bossScore += 1;
+            feedback.textContent = "Correct. " + item.why;
+            celebrateTiny(b);
+          } else {
+            feedback.textContent = "Not quite. " + item.why;
+          }
+          if (bossScore >= 2) bumpXp("boss");
+        });
+        opts.appendChild(b);
+      });
+      wrap.appendChild(opts);
+      wrap.appendChild(feedback);
+      boss.appendChild(wrap);
+    });
+
+    function celebrateTiny(el) {
+      el.style.background = "#e8f6ef";
+      el.style.borderColor = "#0d6b4c";
+    }
+  </script>
+</body>
+</html>
