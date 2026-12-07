@@ -3,634 +3,992 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>DDIA 2e Ch.1 — Trade-Offs in Data Systems Architecture (Beginner lesson)</title>
+  <title>DDIA 2e Ch.1 — Trade-offs playground</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap" />
   <style>
     :root {
-      --bg: #f7f4ef;
-      --bg-accent: #e8f0ec;
-      --ink: #1c241f;
-      --muted: #4d5a52;
-      --brand: #0f6a4c;
-      --brand-ink: #073628;
-      --line: #c9d5cc;
-      --card: #fffdf9;
-      --warn: #7a4b00;
+      --bg: #f3efe6;
+      --ink: #1a221c;
+      --muted: #5a675f;
+      --brand: #0d6b4c;
+      --brand-2: #c45c26;
+      --line: #d2c9c4;
+      --panel: #fffdf8;
+      --good: #0d6b4c;
+      --bad: #9b2c2c;
       --focus: #0b5fff;
-      --max: 46rem;
       --sans: "Source Sans 3", "Segoe UI", sans-serif;
       --display: "Fraunces", Georgia, serif;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
       html { scroll-behavior: auto; }
-      .step-panel, .progress-bar span { transition: none !important; animation: none !important; }
     }
     body {
       margin: 0;
       font-family: var(--sans);
       color: var(--ink);
       background:
-        radial-gradient(1200px 600px at 10% -10%, #dceee4 0%, transparent 55%),
-        radial-gradient(900px 500px at 100% 0%, #f0e6d8 0%, transparent 50%),
+        radial-gradient(900px 420px at 0% 0%, #d9eee3 0%, transparent 55%),
+        radial-gradient(700px 380px at 100% 8%, #f4e0cc 0%, transparent 50%),
         var(--bg);
-      line-height: 1.55;
+      line-height: 1.5;
     }
     a { color: var(--brand); }
-    a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-    .top {
-      position: sticky; top: 0; z-index: 20;
-      backdrop-filter: blur(10px);
-      background: color-mix(in srgb, var(--bg) 86%, white);
-      border-bottom: 1px solid var(--line);
+    button, .chip {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid #c9d5cc;
+      background: #fff;
+      border-radius: 0.65rem;
+      padding: 0.55rem 0.85rem;
     }
-    .top-inner {
-      max-width: 72rem; margin: 0 auto; padding: 0.75rem 1.25rem;
-      display: flex; gap: 1rem; align-items: center; justify-content: space-between;
+    button.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    button:focus-visible, a:focus-visible, .chip:focus-visible, .flip:focus-visible {
+      outline: 3px solid var(--focus); outline-offset: 2px;
     }
-    .brand-block strong { font-family: var(--display); font-size: 1.05rem; }
-    .brand-block span { display: block; color: var(--muted); font-size: 0.85rem; }
-    .badge {
-      display: inline-block; margin-top: 0.25rem;
-      padding: 0.15rem 0.55rem; border-radius: 999px;
-      background: var(--bg-accent); color: var(--brand-ink);
-      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em;
+
+    .hero {
+      max-width: 58rem;
+      margin: 0 auto;
+      padding: 1.5rem 1.2rem 0.5rem;
     }
-    nav.sections { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: flex-end; }
-    nav.sections a {
-      text-decoration: none; color: var(--muted);
-      padding: 0.3rem 0.55rem; border-radius: 0.4rem; font-size: 0.85rem;
-    }
-    nav.sections a[aria-current="true"] { background: var(--brand); color: white; }
-    main { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
-    .layout { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
-    @media (min-width: 960px) {
-      .layout { grid-template-columns: 15rem 1fr; align-items: start; }
-      .side { position: sticky; top: 5.5rem; }
-    }
-    .side ol { margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: 0.9rem; }
-    .side a { text-decoration: none; }
-    .progress-bar {
-      height: 0.35rem; background: var(--line); border-radius: 999px; overflow: hidden; margin: 0.75rem 0 1rem;
-    }
-    .progress-bar span { display: block; height: 100%; width: 0%; background: var(--brand); transition: width 200ms ease; }
-    section.block {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 1rem;
-      padding: 1.25rem 1.35rem 1.5rem;
-      margin-bottom: 1rem;
-    }
-    section.block h2 {
-      font-family: var(--display);
+    .hero .eyebrow {
+      display: inline-block;
+      background: #e5f3ec;
+      color: var(--brand);
       font-weight: 700;
-      font-size: 1.55rem;
-      margin: 0 0 0.75rem;
-      color: var(--brand-ink);
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      animation: pop-in 500ms ease both;
     }
-    section.block h3 { margin-top: 1.25rem; font-size: 1.1rem; color: var(--brand-ink); }
-    p, li { max-width: var(--max); }
-    .lede { font-size: 1.08rem; color: var(--muted); max-width: 40rem; }
-    .callout {
+    .hero h1 {
+      font-family: var(--display);
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      line-height: 1.15;
+      margin: 0.7rem 0 0.5rem;
+      max-width: 16ch;
+      animation: rise 700ms ease both;
+    }
+    .hero p {
+      color: var(--muted);
+      max-width: 36rem;
+      animation: rise 700ms ease 80ms both;
+    }
+    .xp {
+      display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;
+      margin-top: 1rem;
+      animation: rise 700ms ease 120ms both;
+    }
+    .xp-bar {
+      flex: 1; min-width: 12rem; height: 0.7rem;
+      background: #ddd6c8; border-radius: 999px; overflow: hidden;
+    }
+    .xp-bar > span {
+      display: block; height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--brand), #2f9e74);
+      transition: width 400ms ease;
+    }
+    .xp strong { font-variant-numeric: tabular-nums; }
+
+    .stage {
+      max-width: 58rem;
+      margin: 0 auto;
+      padding: 0.75rem 1.2rem 4rem;
+      display: grid;
+      gap: 1rem;
+    }
+    .scene {
+      background: var(--panel);
+      border: 1px solid #d7cfc0;
+      border-radius: 1.15rem;
+      padding: 1.1rem 1.15rem 1.25rem;
+      box-shadow: 0 10px 30px rgba(40, 30, 10, 0.04);
+      transform-origin: center top;
+      animation: scene-in 550ms ease both;
+    }
+    .scene h2 {
+      font-family: var(--display);
+      margin: 0 0 0.35rem;
+      font-size: 1.45rem;
+      color: #0c3d2d;
+    }
+    .scene .beat { color: var(--muted); margin: 0 0 0.9rem; max-width: 40rem; }
+    .cite { color: #7a857e; font-size: 0.86em; }
+
+    .map {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+    @media (min-width: 720px) {
+      .map { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .map a {
+      text-decoration: none;
+      color: inherit;
+      border: 1px solid #d7cfc0;
+      border-radius: 0.9rem;
+      padding: 0.8rem;
+      background: #fff;
+      min-height: 5.5rem;
+      display: grid;
+      align-content: space-between;
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+    .map a:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(0,0,0,0.06); }
+    .map .n {
+      width: 1.5rem; height: 1.5rem; border-radius: 999px;
+      display: grid; place-items: center;
+      background: #e8f3ec; color: var(--brand); font-weight: 700; font-size: 0.8rem;
+    }
+    .map strong { display: block; font-size: 0.95rem; margin-top: 0.45rem; }
+
+    .flips {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+      gap: 0.65rem;
+      perspective: 1000px;
+    }
+    .flip {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      height: 7.2rem;
+      position: relative;
+    }
+    .flip-inner {
+      position: absolute; inset: 0;
+      border-radius: 0.9rem;
+      transform-style: preserve-3d;
+      transition: transform 520ms cubic-bezier(.2,.8,.2,1);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+    }
+    .flip.is-flipped .flip-inner { transform: rotateY(180deg); }
+    .face {
+      position: absolute; inset: 0;
+      backface-visibility: hidden;
+      border-radius: 0.9rem;
+      border: 1px solid #d7cfc0;
+      padding: 0.75rem;
+      display: grid;
+      align-content: center;
+      text-align: left;
+    }
+    .face.front { background: #123d31; color: #f4fff9; }
+    .face.back { background: #fff; color: var(--ink); transform: rotateY(180deg); font-size: 0.88rem; }
+    .face small { opacity: 0.75; }
+
+    .toggle-row {
+      display: inline-flex;
+      background: #efe8da;
+      border-radius: 999px;
+      padding: 0.2rem;
+      gap: 0.15rem;
+      margin-bottom: 0.85rem;
+    }
+    .toggle-row button {
+      border: 0;
+      background: transparent;
+      border-radius: 999px;
+      padding: 0.45rem 0.9rem;
+    }
+    .toggle-row button[aria-pressed="true"] {
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      font-weight: 700;
+    }
+    .compare-board {
+      display: grid;
+      gap: 0.75rem;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 700px) {
+      .compare-board { grid-template-columns: 1fr 1fr; }
+    }
+    .side-pane {
+      border: 1px solid #d7cfc0;
+      border-radius: 1rem;
+      padding: 0.9rem;
+      background: #fff;
+      min-height: 11rem;
+      transition: opacity 220ms ease, transform 220ms ease, filter 220ms ease;
+    }
+    .side-pane.dim { opacity: 0.35; filter: grayscale(0.4); transform: scale(0.98); }
+    .side-pane h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+    .pulse-list { margin: 0; padding-left: 1.1rem; }
+    .pulse-list li {
+      margin: 0.35rem 0;
+      animation: list-in 420ms ease both;
+    }
+
+    .pipeline {
+      position: relative;
+      border: 1px dashed #cbbfaa;
+      border-radius: 1rem;
+      padding: 1rem 0.75rem 1.4rem;
+      background: linear-gradient(180deg, #fffefb, #f7f1e6);
+      overflow: hidden;
+    }
+    .pipe-track {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.4rem;
+      position: relative;
+      z-index: 1;
+    }
+    .pipe-node {
+      text-align: center;
+      background: #fff;
+      border: 1px solid #d7cfc0;
+      border-radius: 0.8rem;
+      padding: 0.7rem 0.35rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: border-color 200ms ease, transform 200ms ease, background 200ms ease;
+    }
+    .pipe-node.active {
+      border-color: var(--brand);
+      background: #e8f6ef;
+      transform: translateY(-4px);
+    }
+    .packet {
+      position: absolute;
+      top: 1.15rem;
+      left: 6%;
+      width: 1.15rem;
+      height: 1.15rem;
+      border-radius: 0.3rem;
+      background: var(--brand-2);
+      box-shadow: 0 0 0 0 rgba(196,92,38,0.5);
+      z-index: 2;
+      animation: packet-glow 1.4s ease-in-out infinite;
+      transition: left 650ms cubic-bezier(.2,.8,.2,1), top 650ms ease;
+    }
+    .pipe-controls { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.9rem; align-items: center; }
+
+    .sor-game {
+      display: grid;
+      gap: 0.55rem;
+    }
+    .sor-item {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 0.4rem;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #d7cfc0;
+      border-radius: 0.8rem;
+      padding: 0.55rem 0.65rem;
+    }
+    .sor-item.correct { border-color: var(--good); background: #eef8f2; animation: correct-flash 500ms ease; }
+    .sor-item.wrong { border-color: var(--bad); background: #fceeee; animation: shake 420ms ease; }
+    .sor-item button { padding: 0.35rem 0.55rem; font-size: 0.85rem; }
+
+    .spectrum {
+      margin: 0.5rem 0 0.25rem;
+    }
+    .spectrum input[type="range"] {
+      width: 100%;
+      accent-color: var(--brand);
+    }
+    .spectrum-labels {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .spectrum-card {
+      margin-top: 0.75rem;
       border-left: 4px solid var(--brand);
-      background: var(--bg-accent);
-      padding: 0.75rem 1rem;
-      margin: 1rem 0;
-      max-width: var(--max);
+      background: #eef6f1;
+      padding: 0.75rem 0.9rem;
+      border-radius: 0 0.75rem 0.75rem 0;
+      animation: rise 350ms ease both;
     }
-    .callout.warn { border-left-color: var(--warn); background: #fff6e8; }
-    .cite { color: var(--muted); font-size: 0.92em; }
-    figure.diagram, figure.chart {
-      margin: 1rem 0 1.25rem; padding: 0.75rem;
-      border: 1px dashed var(--line); border-radius: 0.75rem; background: #fff;
+
+    .decision {
+      display: grid;
+      gap: 0.7rem;
     }
-    figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 0.5rem; max-width: var(--max); }
-    .mermaid { margin: 0.25rem 0; overflow-x: auto; }
-    .stepper { display: grid; gap: 0.75rem; }
-    .step-controls { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
-    .step-controls button {
-      font: inherit; cursor: pointer; border: 1px solid var(--line);
-      background: white; border-radius: 0.5rem; padding: 0.45rem 0.8rem;
+    .decision .prompt {
+      background: #123d31;
+      color: #f3fff9;
+      border-radius: 1rem;
+      padding: 1rem;
+      min-height: 5.5rem;
+      animation: rise 320ms ease both;
     }
-    .step-controls button.primary { background: var(--brand); color: white; border-color: var(--brand); }
-    .step-panel {
-      display: none; padding: 0.9rem 1rem; border-radius: 0.65rem;
-      background: var(--bg-accent); border: 1px solid var(--line); max-width: var(--max);
+    .decision .choices { display: grid; gap: 0.45rem; }
+    @media (min-width: 640px) {
+      .decision .choices { grid-template-columns: 1fr 1fr; }
     }
-    .step-panel.active { display: block; }
-    .glossary { display: grid; gap: 0.65rem; max-width: var(--max); }
-    .glossary dt { font-weight: 700; }
-    .glossary dd { margin: 0.15rem 0 0.35rem; color: var(--muted); }
-    details.quiz {
-      max-width: var(--max); margin: 0.65rem 0; padding: 0.65rem 0.85rem;
-      border: 1px solid var(--line); border-radius: 0.6rem; background: #fff;
+    .choice {
+      text-align: left;
+      background: #fff;
+      border: 1px solid #d7cfc0;
+      transition: transform 150ms ease, border-color 150ms ease;
     }
-    details.quiz summary { cursor: pointer; font-weight: 600; }
-    table.compare, table.coverage { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 0.75rem 0; }
-    table.compare th, table.compare td, table.coverage th, table.coverage td {
-      border: 1px solid var(--line); padding: 0.45rem 0.55rem; text-align: left; vertical-align: top;
+    .choice:hover { transform: translateY(-2px); border-color: var(--brand); }
+    .decision .result {
+      border: 1px solid #d7cfc0;
+      border-radius: 0.9rem;
+      padding: 0.8rem;
+      background: #fffaf1;
+      display: none;
     }
-    table.compare th, table.coverage th { background: var(--bg-accent); }
-    footer.page-foot { color: var(--muted); font-size: 0.85rem; margin-top: 2rem; }
+    .decision .result.show { display: block; animation: rise 300ms ease both; }
+
+    .privacy-meter {
+      display: grid;
+      gap: 0.55rem;
+    }
+    .meter-row {
+      display: grid;
+      grid-template-columns: 8rem 1fr auto;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .meter-track {
+      height: 0.65rem;
+      background: #e4ddd0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-track > i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #2f9e74, var(--brand-2));
+      transition: width 700ms cubic-bezier(.2,.8,.2,1);
+    }
+
+    details.deep {
+      margin-top: 0.75rem;
+      border-top: 1px dashed #d7cfc0;
+      padding-top: 0.55rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    details.deep summary {
+      cursor: pointer;
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .quiz-live {
+      display: grid;
+      gap: 0.55rem;
+    }
+    .quiz-live .q {
+      border: 1px solid #d7cfc0;
+      border-radius: 0.9rem;
+      padding: 0.8rem;
+      background: #fff;
+    }
+    .quiz-live .opts { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.55rem; }
+    .quiz-live .feedback {
+      min-height: 1.3rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .footer-note {
+      max-width: 58rem;
+      margin: 0 auto;
+      padding: 0 1.2rem 2.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .burst {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 50;
+    }
+    .burst i {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      top: 40%;
+      left: 50%;
+      opacity: 0;
+      animation: burst 900ms ease-out forwards;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scene-in {
+      from { opacity: 0; transform: translateY(16px) scale(0.985); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes pop-in {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes list-in {
+      from { opacity: 0; transform: translateX(-6px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes packet-glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(196,92,38,0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(196,92,38,0); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    @keyframes correct-flash {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+    @keyframes burst {
+      0% { opacity: 1; transform: translate(0,0) rotate(0); }
+      100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(180deg); }
+    }
   </style>
 </head>
 <body>
-  <header class="top">
-    <div class="top-inner">
-      <div class="brand-block">
-        <strong>Trade-Offs in Data Systems Architecture</strong>
-        <span>Kleppmann &amp; Riccomini · DDIA 2nd ed. · Chapter 1</span>
-        <span class="badge">Absolute beginner path</span>
-      </div>
-      <nav class="sections" aria-label="Lesson sections">
-        <a href="#goals">Goals</a>
-        <a href="#glossary">Glossary</a>
-        <a href="#big-picture">Big picture</a>
-        <a href="#core">Core ideas</a>
-        <a href="#walkthrough">Walkthrough</a>
-        <a href="#evidence">Evidence</a>
-        <a href="#check">Check</a>
-        <a href="#limits">Limits</a>
-        <a href="#sources">Sources</a>
-      </nav>
+  <header class="hero">
+    <span class="eyebrow">Playable lesson · DDIA 2e · Chapter 1</span>
+    <h1>There are no solutions. Only trade-offs.</h1>
+    <p>
+      Tap, flip, and steer data through the chapter.
+      Short beats first. Deep text stays behind the curtain.
+      <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1)</span>
+    </p>
+    <div class="xp" aria-live="polite">
+      <div class="xp-bar" aria-hidden="true"><span id="xp-fill"></span></div>
+      <strong><span id="xp-count">0</span> / 8 scenes cleared</strong>
     </div>
   </header>
 
-  <main>
-    <div class="layout">
-      <aside class="side" aria-label="Progress">
-        <div class="progress-bar" aria-hidden="true"><span id="read-progress"></span></div>
-        <p><strong>On this page</strong></p>
-        <ol>
-          <li><a href="#goals">Learning goals</a></li>
-          <li><a href="#glossary">Glossary</a></li>
-          <li><a href="#big-picture">Big picture</a></li>
-          <li><a href="#core">Core ideas</a></li>
-          <li><a href="#walkthrough">When to distribute</a></li>
-          <li><a href="#evidence">Table 1-1</a></li>
-          <li><a href="#check">Check understanding</a></li>
-          <li><a href="#limits">Limits</a></li>
-          <li><a href="#sources">Sources and coverage</a></li>
-        </ol>
-      </aside>
-
-      <div class="content">
-        <section class="block" id="goals">
-          <h2>Learning goals</h2>
-          <p class="lede">Chapter 1 of <em>Designing Data-Intensive Applications</em>, second edition, teaches architecture as a set of trade-offs. The authors open with the idea that there are no perfect solutions, only better trade-offs for your context. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, open)</span></p>
-          <ul>
-            <li>You will be able to explain what a data-intensive application is.</li>
-            <li>You will be able to contrast operational and analytical systems.</li>
-            <li>You will be able to define a system of record and derived data.</li>
-            <li>You will be able to state cloud, distribution, and privacy trade-offs from this chapter.</li>
-          </ul>
-          <div class="callout warn">
-            <strong>Scope note:</strong>
-            <p>In the second edition, reliability, scalability, and maintainability move to Chapter 2. This lesson covers Chapter 1 only.</p>
-          </div>
-        </section>
-
-        <section class="block" id="glossary">
-          <h2>Words you need first</h2>
-          <p>Each term below is grounded in Chapter 1. Later sections reuse these words with the same meaning.</p>
-          <dl class="glossary">
-            <dt>Data-intensive application</dt>
-            <dd>An application where managing data is one of the main building challenges. This differs from a compute-intensive system, where the main challenge is a huge parallel computation. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, open)</span></dd>
-            <dt>Backend</dt>
-            <dd>The server-side code that handles user requests. The frontend is the client interface in a browser or mobile app. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Terminology)</span></dd>
-            <dt>Operational system</dt>
-            <dd>The services and data infrastructure where data is created. Application code both reads and modifies that data. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Operational Versus Analytical Systems)</span></dd>
-            <dt>Analytical system</dt>
-            <dd>A system that serves analysts and data scientists with a read-only copy of operational data. It is optimized for analytics processing. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Operational Versus Analytical Systems)</span></dd>
-            <dt>OLTP</dt>
-            <dd>Online transaction processing. Interactive lookups of a few records by key, plus create, update, and delete actions. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Characterizing Transaction Processing and Analytics)</span></dd>
-            <dt>OLAP</dt>
-            <dd>Online analytical processing. Queries that scan many records and return aggregates such as counts or sums. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Characterizing Transaction Processing and Analytics)</span></dd>
-            <dt>Data warehouse</dt>
-            <dd>A separate database that holds a read-only analytical copy of operational data so analysts do not query live OLTP systems. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Data Warehousing)</span></dd>
-            <dt>ETL</dt>
-            <dd>Extract, transform, load. A process that copies data from operational sources into a warehouse or lake. ELT swaps the last two steps. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Data Warehousing)</span></dd>
-            <dt>Data lake</dt>
-            <dd>A central repository of useful data copies stored as files without one required schema or format. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, From data warehouse to data lake)</span></dd>
-            <dt>System of record</dt>
-            <dd>The authoritative source of truth for a fact. New data is written here first. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Systems of Record and Derived Data)</span></dd>
-            <dt>Derived data</dt>
-            <dd>Data made by transforming other data. Examples include caches, indexes, and trained models. You can rebuild it from the source. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Systems of Record and Derived Data)</span></dd>
-            <dt>Distributed system</dt>
-            <dd>A system of several machines that communicate over a network. Each participating process is a node. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Distributed Versus Single-Node Systems)</span></dd>
-            <dt>Cloud native</dt>
-            <dd>An architecture designed to use cloud services as building blocks, often with storage and compute separated. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Cloud Native System Architecture)</span></dd>
-            <dt>Data minimization</dt>
-            <dd>Collect personal data only for a stated purpose, do not reuse it for other purposes, and do not keep it longer than needed. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Data Systems, Law, and Society)</span></dd>
-          </dl>
-        </section>
-
-        <section class="block" id="big-picture">
-          <h2>Big picture</h2>
-          <p>Modern apps store shared multi-user data on servers. Small data on one machine is often simple. Growth forces distribution and multiple specialized tools. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, open)</span></p>
-          <p>Common building blocks include databases, caches, search indexes, stream processing, and batch processing. Your job is to choose tools and combine them with application code. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, open)</span></p>
-          <p>Chapter 1 organizes the hard choices into four trade-off axes.</p>
-          <figure class="diagram">
-            <pre class="mermaid">
-flowchart TB
-  APP[Data-intensive application]
-  APP --> OA[Operational vs analytical]
-  APP --> CS[Cloud vs self-hosting]
-  APP --> DS[Distributed vs single-node]
-  APP --> LS[Business needs vs user rights]
-  OA --> ETL[Warehouse / lake via ETL]
-  CS --> CN[Cloud native layering]
-  DS --> MS[Microservices / serverless]
-  LS --> PRIV[Privacy and minimization]
-            </pre>
-            <figcaption>
-              The four trade-off axes that structure Chapter 1, plus the main follow-on ideas under each axis.
-              <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, open and Summary)</span>
-            </figcaption>
-            <details>
-              <summary>Text version of the diagram</summary>
-              <ol>
-                <li>A data-intensive application faces four axes of trade-offs.</li>
-                <li>Operational versus analytical leads to warehouses and lakes fed by ETL.</li>
-                <li>Cloud versus self-hosting leads to cloud native layering.</li>
-                <li>Distributed versus single-node leads to microservices and serverless choices.</li>
-                <li>Business needs versus user rights leads to privacy and data minimization.</li>
-              </ol>
-            </details>
-          </figure>
-        </section>
-
-        <section class="block" id="core">
-          <h2>Core ideas</h2>
-
-          <h3 id="core-ops-anal">Operational versus analytical systems</h3>
-          <p>Backend engineers build services that create and change data. Business analysts produce reports for decisions. Data scientists look for insights or ML features. Analysts and scientists usually do not change the original data. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Operational Versus Analytical Systems)</span></p>
-          <p>Operational systems are where data is born. Analytical systems hold a read-only copy that is shaped for analytics. Data engineers connect the two sides. Analytics engineers prepare models of data for analysts and scientists. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Operational Versus Analytical Systems)</span></p>
-
-          <h3 id="core-oltp-olap">OLTP and OLAP access patterns</h3>
-          <p>A transaction here means a logical group of reads and writes. It is not limited to money transfers. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Characterizing Transaction Processing and Analytics)</span></p>
-          <p>OLTP systems look up a small number of records by key. They insert, update, or delete records from user actions. OLAP systems scan many records and return aggregates. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Characterizing Transaction Processing and Analytics)</span></p>
-          <div class="callout">
-            <strong>From the source:</strong>
-            <p>The chapter notes that the meaning of “online” in OLAP is unclear. It likely signals interactive exploration, not only fixed reports. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Characterizing Transaction Processing and Analytics)</span></p>
-          </div>
-          <p>OLTP apps usually run fixed queries in code for security and performance. Analytical tools usually allow free-form SQL or dashboard query builders. Product analytics systems such as Pinot, Druid, and ClickHouse bring low-latency aggregates into user-facing products. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Characterizing Transaction Processing and Analytics)</span></p>
-
-          <h3 id="core-warehouse">Data warehousing and HTAP</h3>
-          <p>Enterprises once used one database for both jobs. Many later moved analytics to a separate data warehouse. Direct analysis on OLTP is undesirable for four reasons:</p>
-          <ul>
-            <li>Data may sit in silos across many systems.</li>
-            <li>OLTP schemas fit transaction work poorly for analytics.</li>
-            <li>Heavy analytical queries can harm live users.</li>
-            <li>Security or compliance may block direct access.</li>
-          </ul>
-          <p><span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Data Warehousing)</span></p>
-          <figure class="diagram">
-            <pre class="mermaid">
-flowchart LR
-  O1[(OLTP DB 1)] --> E[Extract]
-  O2[(OLTP DB 2)] --> E
-  O3[(SaaS API)] --> E
-  E --> T[Transform]
-  T --> L[(Data warehouse)]
-  L --> A[Analysts / BI tools]
-            </pre>
-            <figcaption>
-              Simplified ETL into a data warehouse, matching the outline of Figure 1-1.
-              <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Fig. 1-1)</span>
-            </figcaption>
-            <details>
-              <summary>Text version of the diagram</summary>
-              <ol>
-                <li>Operational databases and SaaS APIs provide source data.</li>
-                <li>Extract pulls the data.</li>
-                <li>Transform cleans and reshapes it.</li>
-                <li>Load places it in the warehouse for analysts.</li>
-              </ol>
-            </details>
-          </figure>
-          <p>HTAP tries to serve OLTP and analytics in one product. Many HTAP products still hide two internal engines. A warehouse remains useful because one company may have many operational databases and one place to join them. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Data Warehousing)</span></p>
-
-          <h3 id="core-lake">Data lakes and reverse ETL</h3>
-          <p>Data scientists often need feature engineering, text analysis, or vision work. SQL warehouses fit those tasks less well. A data lake stores useful copies as files without one forced schema. It often sits as a raw intermediate stop before a warehouse. The chapter calls the preference for raw copies the “sushi principle.” <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, From data warehouse to data lake)</span></p>
-          <p>Later practice adds governance, event streams for faster response, and reverse ETL. Reverse ETL sends analytical outputs, such as trained models, back into operational systems. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Beyond the data lake)</span></p>
-
-          <h3 id="core-sor">Systems of record and derived data</h3>
-          <p>A system of record holds the canonical version of a fact. New input is written there first. If copies disagree, the system of record is defined as correct. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Systems of Record and Derived Data)</span></p>
-          <p>Derived data is transformed from another system. Caches, indexes, materialized views, and trained models are examples. Derived data is redundant, but it makes many reads fast. Analytical systems are usually derived. Operational services often mix both roles. A database tool is not born as one role or the other. Your use of the tool decides the role. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Systems of Record and Derived Data)</span></p>
-          <figure class="diagram">
-            <pre class="mermaid">
-flowchart LR
-  IN([New input]) --> SOR[(System of record)]
-  SOR --> CACHE[(Cache)]
-  SOR --> IDX[(Index)]
-  SOR --> DW[(Warehouse / lake)]
-  DW --> ML[Trained model]
-            </pre>
-            <figcaption>
-              Data is written first to a system of record. Derived copies support faster or specialized reads.
-              <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Systems of Record and Derived Data)</span>
-            </figcaption>
-            <details>
-              <summary>Text version of the diagram</summary>
-              <ol>
-                <li>New input enters the system of record.</li>
-                <li>Caches and indexes are derived for fast reads.</li>
-                <li>Warehouses and lakes are derived for analytics.</li>
-                <li>Models can be derived from analytical data.</li>
-              </ol>
-            </details>
-          </figure>
-
-          <h3 id="core-cloud">Cloud versus self-hosting</h3>
-          <p>Organizations choose what to build and what to buy. A common rule is to keep core advantages in-house and outsource routine work. For software, who writes the code and who runs it are separate decisions. Figure 1-2 shows a spectrum from fully in-house systems to SaaS APIs. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Cloud Versus Self-Hosting)</span></p>
-          <p>Cloud services can win when your team lacks ops skill or when load varies sharply. Self-hosting can be cheaper when skills exist and load is predictable. The largest cloud downside is loss of control over features, outages, debugging, lock-in, geopolitics, and compliance trust. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Pros and Cons of Cloud Services)</span></p>
-
-          <h3 id="core-cloud-native">Cloud native architecture</h3>
-          <p>Cloud native systems build higher services on lower cloud services. Object storage hides disks and machines behind a simpler file API. Snowflake is one warehouse example that stores on object storage. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Cloud Native System Architecture)</span></p>
-          <p>Traditional machines treat local disk as durable storage. In the cloud, a virtual machine’s local disk often behaves like a temporary cache. Virtual disks such as EBS emulate a disk over the network. Cloud native designs often avoid that path. They keep small values in a dedicated service and large blocks in object storage. Storage and compute become separate. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Separation of storage and compute)</span></p>
-
-          <h3 id="core-ops-cloud">Operations in the cloud era</h3>
-          <p>DevOps and site reliability engineering keep the goal of reliable service. The tools change toward automation, ephemeral machines, frequent updates, and learning from incidents. Cloud customers still need operations for service choice, integration, migration, security, monitoring, and cost control. The chapter states that the need for operations remains as great as ever. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Operations in the Cloud Era)</span></p>
-
-          <h3 id="core-distributed">Why systems become distributed</h3>
-          <p>Chapter 1 lists many reasons to distribute work across nodes. Examples include multi-device users, calls between cloud services, fault tolerance, scale beyond one machine, lower geographic latency, elastic capacity, specialized hardware, data residency laws, and even sustainability of power use. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Distributed Versus Single-Node Systems)</span></p>
-          <p>Distributed systems also add failure modes, slow network calls, harder diagnosis, and cross-service consistency work. A single machine is often simpler and cheaper when it still fits the load. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Problems with Distributed Systems)</span></p>
-
-          <h3 id="core-micro">Microservices and serverless</h3>
-          <p>Microservices give each service a clear purpose, a network API, and an owning team. Each service usually keeps its own database. Shared databases leak schema as an API and couple performance. The chapter frames microservices as a technical answer to a people problem in large organizations. Small teams may not need that overhead. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Microservices and Serverless)</span></p>
-          <p>Serverless platforms allocate machines for you and bill for running time. Limits can include short runtimes and cold starts. The word “serverless” still involves servers. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Microservices and Serverless)</span></p>
-
-          <h3 id="core-hpc">Cloud computing versus supercomputing</h3>
-          <p>Supercomputers often run scientific batch jobs and restart from checkpoints after node failure. Cloud services usually must stay available for interactive users. Cloud environments also assume weaker trust among tenants, so isolation and encryption matter more. Large analytics can share some high-performance traits, but this book focuses on always-available services. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Cloud Computing Versus Supercomputing)</span></p>
-
-          <h3 id="core-law">Data systems, law, and society</h3>
-          <p>Architecture is not only a technical choice. Privacy laws such as the GDPR and the CCPA give people rights over personal data. Automated systems also affect loans, hiring, and suspicion of crime. Engineers share responsibility for ethical and legal impact. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Data Systems, Law, and Society)</span></p>
-          <p>The right to erasure conflicts with immutable logs and with derived training data. Storage cost also includes breach risk, fines, and harm to people. Data minimization counters the habit of keeping every speculative dataset. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Data Systems, Law, and Society)</span></p>
-        </section>
-
-        <section class="block" id="walkthrough">
-          <h2>How to decide: distribute or stay single-node?</h2>
-          <p>Use this stepped walkthrough when Chapter 1 asks whether distribution is required. Each step restates a reason or a cost from the chapter.</p>
-          <div class="stepper" data-stepper>
-            <div class="step-controls">
-              <button type="button" data-step-prev>Previous</button>
-              <button type="button" class="primary" data-step-next>Next step</button>
-              <span data-step-label>Step 1</span>
-            </div>
-            <div class="step-panel active" data-step="1">
-              <p><strong>Step 1.</strong> Ask whether the problem is already distributed. Multiple user devices or separate cloud services force network communication. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Distributed Versus Single-Node Systems)</span></p>
-            </div>
-            <div class="step-panel" data-step="2">
-              <p><strong>Step 2.</strong> Ask whether one machine failure must not stop the service. Redundant nodes are one answer for high availability. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Distributed Versus Single-Node Systems)</span></p>
-            </div>
-            <div class="step-panel" data-step="3">
-              <p><strong>Step 3.</strong> Ask whether data volume or compute exceeds one machine. Scaling out is one answer, but more nodes are not always faster. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Problems with Distributed Systems)</span></p>
-            </div>
-            <div class="step-panel" data-step="4">
-              <p><strong>Step 4.</strong> Weigh network timeouts, retries, observability cost, and cross-service consistency. Prefer a single node when the workload still fits. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Problems with Distributed Systems)</span></p>
-            </div>
-            <div class="step-panel" data-step="5">
-              <p><strong>Step 5.</strong> If you do split into microservices, give each service its own database and plan API evolution carefully. Do not add microservices only for fashion in a small team. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Microservices and Serverless)</span></p>
-            </div>
-          </div>
-        </section>
-
-        <section class="block" id="evidence">
-          <h2>What the chapter shows</h2>
-          <p>Chapter 1 is conceptual. Its main evidence artifact for beginners is Table 1-1, which compares operational and analytical systems. The chart below turns the table’s dataset-size bands into an order-of-magnitude contrast. It is not a benchmark from a lab study. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Table 1-1)</span></p>
-          <div style="overflow-x:auto;">
-            <table class="compare" aria-label="Paraphrase of Table 1-1">
-              <thead>
-                <tr>
-                  <th>Property</th>
-                  <th>Operational (OLTP)</th>
-                  <th>Analytical (OLAP)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Main read pattern</td>
-                  <td>Point queries by key</td>
-                  <td>Aggregates over many records</td>
-                </tr>
-                <tr>
-                  <td>Main write pattern</td>
-                  <td>Create, update, delete records</td>
-                  <td>Bulk import or event stream</td>
-                </tr>
-                <tr>
-                  <td>Query style</td>
-                  <td>Fixed queries in application code</td>
-                  <td>Ad-hoc exploration</td>
-                </tr>
-                <tr>
-                  <td>What data represents</td>
-                  <td>Latest state</td>
-                  <td>History of events over time</td>
-                </tr>
-                <tr>
-                  <td>Typical dataset size</td>
-                  <td>Gigabytes to terabytes</td>
-                  <td>Terabytes to petabytes</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <figure class="chart">
-            <canvas id="result-chart" height="120" aria-label="Order of magnitude dataset size bands from Table 1-1"></canvas>
-            <figcaption>
-              Illustrative order-of-magnitude contrast for Table 1-1 size bands. Bars use relative units, not measured production metrics.
-              <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Table 1-1)</span>
-            </figcaption>
-          </figure>
-          <script type="application/json" id="chart-data">
-            {
-              "type": "bar",
-              "title": "Relative dataset-size bands from Table 1-1",
-              "labels": ["OLTP (GB–TB band)", "OLAP (TB–PB band)"],
-              "values": [1, 1000],
-              "yLabel": "Relative scale (illustrative)"
-            }
-          </script>
-          <p>Table 1-2 later names example self-hosted and cloud native systems for OLTP and OLAP. Examples include PostgreSQL versus Aurora, and ClickHouse or Spark versus Snowflake or BigQuery. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Table 1-2)</span></p>
-        </section>
-
-        <section class="block" id="check">
-          <h2>Check your understanding</h2>
-          <p>Answer from this lesson. Then open the answer to compare.</p>
-          <details class="quiz">
-            <summary>Question 1: What makes an application data-intensive?</summary>
-            <p>Data management is one of the primary challenges of building it. That differs from a compute-intensive focus on huge parallel computation. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, open)</span></p>
-          </details>
-          <details class="quiz">
-            <summary>Question 2: How do OLTP and OLAP reads differ?</summary>
-            <p>OLTP uses point queries for a few records by key. OLAP scans many records and returns aggregates. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Table 1-1)</span></p>
-          </details>
-          <details class="quiz">
-            <summary>Question 3: What is a system of record?</summary>
-            <p>It is the authoritative copy where new facts are written first. If another store disagrees, the system of record wins by definition. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Systems of Record and Derived Data)</span></p>
-          </details>
-          <details class="quiz">
-            <summary>Question 4: Why might a small team avoid microservices?</summary>
-            <p>Microservices mainly help large organizations reduce coordination between teams. In a small company they can add unnecessary testing, deployment, and API complexity. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Microservices and Serverless)</span></p>
-          </details>
-          <details class="quiz">
-            <summary>Question 5: What is data minimization?</summary>
-            <p>Collect personal data for a specified purpose only. Do not later reuse it for another purpose. Do not keep it longer than needed. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Data Systems, Law, and Society)</span></p>
-          </details>
-        </section>
-
-        <section class="block" id="limits">
-          <h2>What to remember — and what this chapter does not claim</h2>
-          <ul>
-            <li>Architecture choices are trade-offs, not universal winners. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Summary)</span></li>
-            <li>Separate operational and analytical concerns as scale and audiences diverge.</li>
-            <li>Name your systems of record before you multiply derived copies.</li>
-            <li>Do not rush to distribute a workload that still fits one machine.</li>
-            <li>Treat privacy rules as design inputs, not as a late checklist.</li>
-          </ul>
-          <div class="callout warn">
-            <strong>Limits:</strong>
-            <p>Chapter 1 does not teach how to implement ETL pipelines, replication, or consensus. It also does not give a fixed GDPR technology checklist. Those topics are deferred. Reliability, scalability, and maintainability are Chapter 2 topics in this edition. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, Summary; O’Reilly TOC for ch. 2)</span></p>
-          </div>
-        </section>
-
-        <section class="block" id="sources">
-          <h2>Sources and coverage</h2>
-          <h3>Primary source</h3>
-          <p>
-            Kleppmann, M., &amp; Riccomini, C. (2026). <em>Designing Data-Intensive Applications</em> (2nd ed.). O’Reilly Media.
-            Chapter 1, “Trade-Offs in Data Systems Architecture.”
-            Publisher listing:
-            <a href="https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/ch01.html">O’Reilly ch01</a>.
-            ISBN-13 listing on that page: 9781098119058.
-            Accessed: 2026-12-07 (America/New_York).
-          </p>
-          <p>
-            <strong>How this lesson was read:</strong> The O’Reilly chapter page provided the Edition 2 TOC, chapter title, epigraph, and opening paragraphs.
-            Full section-by-section chapter prose was then read from a study-notes mirror that matches that TOC and opening text
-            (<a href="https://harshityadav.in/Notex/ddia/chapter-01/">Notex DDIA 01</a>,
-            and cross-checked against
-            <a href="https://vailati.dev/en/posts/ddia-cap-1-trade-offs/">Vailati’s Chapter 1 reading notes</a>.
-            No local PDF was attached. If you have the official ebook or print chapter, re-verify page numbers against your copy.
-          </p>
-          <h3>Coverage report</h3>
-          <table class="coverage">
-            <thead>
-              <tr><th>Source unit</th><th>Status</th><th>Lesson anchor</th><th>Notes</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Chapter open + data-intensive definition</td><td>taught</td><td><a href="#goals">#goals</a>, <a href="#glossary">#glossary</a></td><td></td></tr>
-              <tr><td>Terminology: Frontends and Backends</td><td>taught</td><td><a href="#glossary">#glossary</a></td><td></td></tr>
-              <tr><td>Operational Versus Analytical Systems</td><td>taught</td><td><a href="#core-ops-anal">#core-ops-anal</a></td><td></td></tr>
-              <tr><td>Characterizing Transaction Processing and Analytics / Table 1-1</td><td>taught</td><td><a href="#core-oltp-olap">#core-oltp-olap</a>, <a href="#evidence">#evidence</a></td><td></td></tr>
-              <tr><td>Data Warehousing / Fig. 1-1 / HTAP</td><td>taught</td><td><a href="#core-warehouse">#core-warehouse</a></td><td></td></tr>
-              <tr><td>Data lake and beyond</td><td>taught</td><td><a href="#core-lake">#core-lake</a></td><td></td></tr>
-              <tr><td>Systems of Record and Derived Data</td><td>taught</td><td><a href="#core-sor">#core-sor</a></td><td></td></tr>
-              <tr><td>Cloud Versus Self-Hosting / Fig. 1-2</td><td>taught</td><td><a href="#core-cloud">#core-cloud</a></td><td></td></tr>
-              <tr><td>Pros and Cons of Cloud Services</td><td>taught</td><td><a href="#core-cloud">#core-cloud</a></td><td></td></tr>
-              <tr><td>Cloud Native / storage-compute / Table 1-2</td><td>taught</td><td><a href="#core-cloud-native">#core-cloud-native</a>, <a href="#evidence">#evidence</a></td><td></td></tr>
-              <tr><td>Operations in the Cloud Era</td><td>taught</td><td><a href="#core-ops-cloud">#core-ops-cloud</a></td><td></td></tr>
-              <tr><td>Distributed Versus Single-Node Systems</td><td>taught</td><td><a href="#core-distributed">#core-distributed</a>, <a href="#walkthrough">#walkthrough</a></td><td></td></tr>
-              <tr><td>Problems with Distributed Systems</td><td>taught</td><td><a href="#walkthrough">#walkthrough</a></td><td></td></tr>
-              <tr><td>Microservices and Serverless</td><td>taught</td><td><a href="#core-micro">#core-micro</a></td><td></td></tr>
-              <tr><td>Cloud Computing Versus Supercomputing</td><td>taught</td><td><a href="#core-hpc">#core-hpc</a></td><td></td></tr>
-              <tr><td>Data Systems, Law, and Society</td><td>taught</td><td><a href="#core-law">#core-law</a></td><td></td></tr>
-              <tr><td>Summary</td><td>taught</td><td><a href="#limits">#limits</a></td><td></td></tr>
-              <tr><td>Chapters 2–14</td><td>omitted</td><td>n/a</td><td>Out of requested scope (Chapter 1 only)</td></tr>
-            </tbody>
-          </table>
-        </section>
-
-        <footer class="page-foot">
-          Built as an interactive beginner lesson. Prose follows ASD-STE100-inspired rules with complete English sentences.
-          Paraphrase only; buy or borrow the O’Reilly book for the original wording and figures.
-        </footer>
+  <main class="stage">
+    <section class="scene" id="map" data-scene>
+      <h2>Choose your route</h2>
+      <p class="beat">Four trade-off axes shape Chapter 1. Jump around. Clear scenes to fill the bar.</p>
+      <div class="map">
+        <a href="#blocks"><span class="n">1</span><strong>Building blocks</strong></a>
+        <a href="#oltp"><span class="n">2</span><strong>OLTP vs OLAP</strong></a>
+        <a href="#etl"><span class="n">3</span><strong>ETL pipeline</strong></a>
+        <a href="#sor"><span class="n">4</span><strong>Source of truth</strong></a>
+        <a href="#cloud"><span class="n">5</span><strong>Cloud dial</strong></a>
+        <a href="#decide"><span class="n">6</span><strong>Distribute?</strong></a>
+        <a href="#privacy"><span class="n">7</span><strong>Privacy meter</strong></a>
+        <a href="#boss"><span class="n">8</span><strong>Boss quiz</strong></a>
       </div>
-    </div>
+    </section>
+
+    <section class="scene" id="blocks" data-scene data-clear="flip">
+      <h2>Building blocks</h2>
+      <p class="beat">Flip each tile. These are the common pieces of a data-intensive app.</p>
+      <div class="flips" id="flip-grid">
+        <button class="flip" type="button" data-term="Database">
+          <span class="flip-inner">
+            <span class="face front">Database<br><small>tap</small></span>
+            <span class="face back">Store data so you can find it later. <span class="cite">(ch. 1 open)</span></span>
+          </span>
+        </button>
+        <button class="flip" type="button" data-term="Cache">
+          <span class="flip-inner">
+            <span class="face front">Cache<br><small>tap</small></span>
+            <span class="face back">Remember an expensive result to speed up reads.</span>
+          </span>
+        </button>
+        <button class="flip" type="button" data-term="Search">
+          <span class="flip-inner">
+            <span class="face front">Search index<br><small>tap</small></span>
+            <span class="face back">Filter or find data by keyword and other fields.</span>
+          </span>
+        </button>
+        <button class="flip" type="button" data-term="Stream">
+          <span class="flip-inner">
+            <span class="face front">Stream processing<br><small>tap</small></span>
+            <span class="face back">Handle events and changes as soon as they happen.</span>
+          </span>
+        </button>
+        <button class="flip" type="button" data-term="Batch">
+          <span class="flip-inner">
+            <span class="face front">Batch processing<br><small>tap</small></span>
+            <span class="face back">Periodically crunch a large pile of stored data.</span>
+          </span>
+        </button>
+      </div>
+      <p class="beat" id="flip-status" style="margin-top:0.8rem;">Flipped 0 / 5</p>
+      <details class="deep">
+        <summary>Dig deeper</summary>
+        <p>A data-intensive app is hard mainly because of data volume, change, consistency, and availability. You glue standard tools with application code. <span class="cite">(Kleppmann &amp; Riccomini, 2026, ch. 1, open)</span></p>
+      </details>
+    </section>
+
+    <section class="scene" id="oltp" data-scene data-clear="toggle">
+      <h2>OLTP vs OLAP</h2>
+      <p class="beat">Toggle the mode. Watch which side lights up.</p>
+      <div class="toggle-row" role="group" aria-label="Workload mode">
+        <button type="button" id="btn-oltp" aria-pressed="true">OLTP live app</button>
+        <button type="button" id="btn-olap" aria-pressed="false">OLAP analytics</button>
+      </div>
+      <div class="compare-board">
+        <article class="side-pane" id="pane-oltp">
+          <h3>Operational / OLTP</h3>
+          <ul class="pulse-list">
+            <li>Point query by key</li>
+            <li>Create, update, delete one record</li>
+            <li>Fixed queries in app code</li>
+            <li>Latest state of the world</li>
+            <li>Often gigabytes to terabytes</li>
+          </ul>
+        </article>
+        <article class="side-pane dim" id="pane-olap">
+          <h3>Analytical / OLAP</h3>
+          <ul class="pulse-list">
+            <li>Aggregate over many records</li>
+            <li>Bulk import or event stream</li>
+            <li>Ad-hoc exploration by analysts</li>
+            <li>History of events over time</li>
+            <li>Often terabytes to petabytes</li>
+          </ul>
+        </article>
+      </div>
+      <p class="cite">Table 1-1 paraphrase · Kleppmann &amp; Riccomini, 2026, ch. 1</p>
+      <details class="deep">
+        <summary>Dig deeper</summary>
+        <p>Operational systems create and change data for users. Analytical systems keep a read-only copy for reports and science. Keep them separate so heavy analytics do not slow live traffic. <span class="cite">(ch. 1, Operational Versus Analytical Systems)</span></p>
+      </details>
+    </section>
+
+    <section class="scene" id="etl" data-scene data-clear="pipeline">
+      <h2>Play the ETL pipeline</h2>
+      <p class="beat">Press Play. A data packet moves from operational stores into the warehouse.</p>
+      <div class="pipeline" id="pipeline">
+        <div class="packet" id="packet" aria-hidden="true"></div>
+        <div class="pipe-track">
+          <div class="pipe-node" data-step="0">OLTP sources</div>
+          <div class="pipe-node" data-step="1">Extract</div>
+          <div class="pipe-node" data-step="2">Transform</div>
+          <div class="pipe-node" data-step="3">Warehouse</div>
+        </div>
+        <div class="pipe-controls">
+          <button type="button" class="primary" id="pipe-play">Play</button>
+          <button type="button" id="pipe-reset">Reset</button>
+          <span id="pipe-caption">Waiting at the sources…</span>
+        </div>
+      </div>
+      <details class="deep">
+        <summary>Dig deeper</summary>
+        <p>A data warehouse holds a read-only analytical copy. ETL means extract, transform, load. ELT swaps the last two steps. A data lake keeps raw files without one forced schema. <span class="cite">(ch. 1, Data Warehousing; Fig. 1-1)</span></p>
+      </details>
+    </section>
+
+    <section class="scene" id="sor" data-scene data-clear="sor">
+      <h2>Source of truth game</h2>
+      <p class="beat">Tap <strong>Record</strong> or <strong>Derived</strong> for each item. Get four right to clear the scene.</p>
+      <div class="sor-game" id="sor-game">
+        <div class="sor-item" data-ans="record">
+          <span>Primary orders database where new orders are written first</span>
+          <button type="button" data-pick="record">Record</button>
+          <button type="button" data-pick="derived">Derived</button>
+        </div>
+        <div class="sor-item" data-ans="derived">
+          <span>Redis cache of recent product pages</span>
+          <button type="button" data-pick="record">Record</button>
+          <button type="button" data-pick="derived">Derived</button>
+        </div>
+        <div class="sor-item" data-ans="derived">
+          <span>Search index built from product documents</span>
+          <button type="button" data-pick="record">Record</button>
+          <button type="button" data-pick="derived">Derived</button>
+        </div>
+        <div class="sor-item" data-ans="derived">
+          <span>Data warehouse copy used by BI dashboards</span>
+          <button type="button" data-pick="record">Record</button>
+          <button type="button" data-pick="derived">Derived</button>
+        </div>
+        <div class="sor-item" data-ans="derived">
+          <span>Machine learning model trained on purchase history</span>
+          <button type="button" data-pick="record">Record</button>
+          <button type="button" data-pick="derived">Derived</button>
+        </div>
+      </div>
+      <p class="beat" id="sor-score">Score 0 / 5</p>
+      <details class="deep">
+        <summary>Dig deeper</summary>
+        <p>A system of record is the authoritative copy. Derived data is transformed from it and can be rebuilt. The tool does not decide the role. Your use of the tool decides the role. <span class="cite">(ch. 1, Systems of Record and Derived Data)</span></p>
+      </details>
+    </section>
+
+    <section class="scene" id="cloud" data-scene data-clear="slider">
+      <h2>Cloud dial</h2>
+      <p class="beat">Slide from full control to full outsourcing. Read how the trade-off shifts.</p>
+      <div class="spectrum">
+        <input id="cloud-range" type="range" min="0" max="3" step="1" value="1" aria-label="Cloud versus self-hosting spectrum" />
+        <div class="spectrum-labels">
+          <span>Build &amp; run yourself</span>
+          <span>Managed / SaaS</span>
+        </div>
+        <div class="spectrum-card" id="cloud-card"></div>
+      </div>
+      <details class="deep">
+        <summary>Dig deeper</summary>
+        <p>Cloud native systems often separate storage and compute. Object storage hides disks. Local VM disks can act like temporary caches. Operations still matter for cost, quotas, security, and integration. <span class="cite">(ch. 1, Cloud Versus Self-Hosting; Cloud Native)</span></p>
+      </details>
+    </section>
+
+    <section class="scene" id="decide" data-scene data-clear="decision">
+      <h2>Should you distribute?</h2>
+      <p class="beat">Answer three prompts. The chapter says: distribute for a reason, not by default.</p>
+      <div class="decision" id="decision">
+        <div class="prompt" id="decision-prompt"></div>
+        <div class="choices" id="decision-choices"></div>
+        <div class="result" id="decision-result"></div>
+      </div>
+      <details class="deep">
+        <summary>Dig deeper</summary>
+        <p>Networks fail and time out. More nodes are not always faster. Microservices mainly solve a people problem in large orgs. Each service usually owns its own database. <span class="cite">(ch. 1, Distributed Versus Single-Node; Microservices)</span></p>
+      </details>
+    </section>
+
+    <section class="scene" id="privacy" data-scene data-clear="privacy">
+      <h2>Privacy meter</h2>
+      <p class="beat">Add each risk. Watch the true cost of keeping personal data climb.</p>
+      <div class="privacy-meter" id="privacy-meter">
+        <div class="meter-row"><span>Storage bill</span><div class="meter-track"><i data-w="22"></i></div><button type="button" data-add>Add</button></div>
+        <div class="meter-row"><span>Breach risk</span><div class="meter-track"><i data-w="48"></i></div><button type="button" data-add>Add</button></div>
+        <div class="meter-row"><span>Fines / audits</span><div class="meter-track"><i data-w="61"></i></div><button type="button" data-add>Add</button></div>
+        <div class="meter-row"><span>User harm</span><div class="meter-track"><i data-w="74"></i></div><button type="button" data-add>Add</button></div>
+      </div>
+      <p class="beat" id="privacy-msg">Start with the storage bill only. Then reveal the rest.</p>
+      <details class="deep">
+        <summary>Dig deeper</summary>
+        <p>GDPR-style rules include erasure rights and purpose limits. Data minimization fights the habit of keeping everything “just in case.” Architecture must respect people’s rights, not only business goals. <span class="cite">(ch. 1, Data Systems, Law, and Society)</span></p>
+      </details>
+    </section>
+
+    <section class="scene" id="boss" data-scene data-clear="boss">
+      <h2>Boss quiz</h2>
+      <p class="beat">Three quick hits. Instant feedback. No essay answers.</p>
+      <div class="quiz-live" id="boss-quiz"></div>
+      <details class="deep">
+        <summary>Coverage &amp; sources</summary>
+        <p>
+          Kleppmann, M., &amp; Riccomini, C. (2026). <em>Designing Data-Intensive Applications</em> (2nd ed.), Chapter 1.
+          This playground paraphrases the chapter for beginners. It is not a reprint of the book.
+        </p>
+        <p>All Chapter 1 units are represented as interactive scenes. Chapters 2–14 stay out of scope.</p>
+      </details>
+    </section>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <p class="footer-note">Prefer reduced motion? Your system setting turns big animations into simple cuts. Need the long-form notes? Use each “Dig deeper” panel.</p>
+  <div class="burst" id="burst" aria-hidden="true"></div>
+
   <script>
-    mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "strict" });
-    mermaid.run({ querySelector: ".mermaid" });
+    const cleared = new Set();
+    const xpFill = document.getElementById("xp-fill");
+    const xpCount = document.getElementById("xp-count");
+    const TOTAL = 8;
 
-    (function stepper() {
-      const root = document.querySelector("[data-stepper]");
-      if (!root) return;
-      const panels = [...root.querySelectorAll(".step-panel")];
-      const label = root.querySelector("[data-step-label]");
-      let i = Math.max(0, panels.findIndex((p) => p.classList.contains("active")));
-      function show(next) {
-        i = (next + panels.length) % panels.length;
-        panels.forEach((p, idx) => p.classList.toggle("active", idx === i));
-        if (label) label.textContent = "Step " + (i + 1) + " of " + panels.length;
+    function bumpXp(id) {
+      if (cleared.has(id)) return;
+      cleared.add(id);
+      const n = cleared.size;
+      xpCount.textContent = String(n);
+      xpFill.style.width = ((n / TOTAL) * 100) + "%";
+      if (n === TOTAL) celebrate();
+    }
+
+    function celebrate() {
+      const root = document.getElementById("burst");
+      root.innerHTML = "";
+      for (let i = 0; i < 28; i++) {
+        const el = document.createElement("i");
+        const angle = (Math.PI * 2 * i) / 28;
+        const dist = 80 + Math.random() * 140;
+        el.style.setProperty("--x", Math.cos(angle) * dist + "px");
+        el.style.setProperty("--y", Math.sin(angle) * dist + "px");
+        el.style.background = i % 2 ? "#0d6b4c" : "#c45c26";
+        el.style.left = (40 + Math.random() * 20) + "%";
+        el.style.animationDelay = (Math.random() * 120) + "ms";
+        root.appendChild(el);
       }
-      root.querySelector("[data-step-prev]")?.addEventListener("click", () => show(i - 1));
-      root.querySelector("[data-step-next]")?.addEventListener("click", () => show(i + 1));
-      show(i);
-    })();
+    }
 
-    (function chart() {
-      const raw = document.getElementById("chart-data");
-      const canvas = document.getElementById("result-chart");
-      if (!raw || !canvas || typeof Chart === "undefined") return;
-      let data;
-      try { data = JSON.parse(raw.textContent); } catch { return; }
-      if (!data.values || data.values.every((v) => v === 0)) return;
-      new Chart(canvas, {
-        type: data.type || "bar",
-        data: {
-          labels: data.labels || [],
-          datasets: [{
-            label: data.title || "Result",
-            data: data.values || [],
-            backgroundColor: ["#0f6a4c", "#3d8b6e"]
-          }]
-        },
-        options: {
-          indexAxis: "y",
-          responsive: true,
-          plugins: { legend: { display: false }, title: { display: true, text: data.title || "" } },
-          scales: {
-            x: {
-              type: "logarithmic",
-              title: { display: true, text: data.yLabel || "" },
-              min: 0.5
-            }
-          }
-        }
+    // Observe scenes entering view for subtle re-trigger of animation class
+    const scenes = [...document.querySelectorAll(".scene")];
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) e.target.style.animation = "scene-in 550ms ease both";
       });
-    })();
+    }, { threshold: 0.18 });
+    scenes.forEach((s) => io.observe(s));
 
-    (function progress() {
-      const bar = document.getElementById("read-progress");
-      const links = [...document.querySelectorAll("nav.sections a")];
-      const sections = links
-        .map((a) => document.querySelector(a.getAttribute("href")))
-        .filter(Boolean);
-      function onScroll() {
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        const pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
-        if (bar) bar.style.width = pct + "%";
-        let current = sections[0];
-        for (const sec of sections) {
-          if (sec.getBoundingClientRect().top <= 120) current = sec;
-        }
-        links.forEach((a) => {
-          const active = current && a.getAttribute("href") === "#" + current.id;
-          a.setAttribute("aria-current", active ? "true" : "false");
+    // Flips
+    const flips = [...document.querySelectorAll(".flip")];
+    const flipStatus = document.getElementById("flip-status");
+    const flipped = new Set();
+    flips.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        btn.classList.toggle("is-flipped");
+        if (btn.classList.contains("is-flipped")) flipped.add(btn.dataset.term);
+        flipStatus.textContent = "Flipped " + flipped.size + " / 5";
+        if (flipped.size === 5) bumpXp("blocks");
+      });
+    });
+
+    // OLTP / OLAP toggle
+    const btnOltp = document.getElementById("btn-oltp");
+    const btnOlap = document.getElementById("btn-olap");
+    const paneOltp = document.getElementById("pane-oltp");
+    const paneOlap = document.getElementById("pane-olap");
+    function setMode(mode) {
+      const oltp = mode === "oltp";
+      btnOltp.setAttribute("aria-pressed", String(oltp));
+      btnOlap.setAttribute("aria-pressed", String(!oltp));
+      paneOltp.classList.toggle("dim", !oltp);
+      paneOlap.classList.toggle("dim", oltp);
+      bumpXp("oltp");
+    }
+    btnOltp.addEventListener("click", () => setMode("oltp"));
+    btnOlap.addEventListener("click", () => setMode("olap"));
+
+    // ETL pipeline
+    const captions = [
+      "Waiting at the sources…",
+      "Extracting from OLTP and SaaS APIs…",
+      "Transforming into an analysis-friendly shape…",
+      "Loaded into the warehouse for analysts."
+    ];
+    const leftStops = ["6%", "30%", "55%", "80%"];
+    const packet = document.getElementById("packet");
+    const nodes = [...document.querySelectorAll(".pipe-node")];
+    const pipeCaption = document.getElementById("pipe-caption");
+    let pipeTimer = null;
+    let pipeStep = 0;
+    function renderPipe(step) {
+      pipeStep = step;
+      packet.style.left = leftStops[step];
+      nodes.forEach((n) => n.classList.toggle("active", Number(n.dataset.step) === step));
+      pipeCaption.textContent = captions[step];
+      if (step === 3) bumpXp("etl");
+    }
+    document.getElementById("pipe-play").addEventListener("click", () => {
+      clearInterval(pipeTimer);
+      renderPipe(0);
+      let s = 0;
+      pipeTimer = setInterval(() => {
+        s += 1;
+        if (s > 3) { clearInterval(pipeTimer); return; }
+        renderPipe(s);
+      }, 900);
+    });
+    document.getElementById("pipe-reset").addEventListener("click", () => {
+      clearInterval(pipeTimer);
+      renderPipe(0);
+    });
+    renderPipe(0);
+
+    // System of record game
+    let sorScore = 0;
+    const sorScoreEl = document.getElementById("sor-score");
+    document.querySelectorAll(".sor-item").forEach((item) => {
+      item.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (item.dataset.locked) return;
+          const ok = btn.dataset.pick === item.dataset.ans;
+          item.classList.remove("correct", "wrong");
+          item.classList.add(ok ? "correct" : "wrong");
+          if (ok) {
+            item.dataset.locked = "1";
+            sorScore += 1;
+            sorScoreEl.textContent = "Score " + sorScore + " / 5";
+            if (sorScore >= 4) bumpXp("sor");
+          }
         });
+      });
+    });
+
+    // Cloud spectrum
+    const cloudCopy = [
+      {
+        title: "Self-host / in-house",
+        body: "You write or install the software and run it yourself. More control. More operational work."
+      },
+      {
+        title: "Off-the-shelf on your machines or VMs",
+        body: "You deploy known software on infrastructure you control. A middle ground on Figure 1-2."
+      },
+      {
+        title: "Managed cloud service",
+        body: "The vendor runs the system. Faster when load swings or skills are thin. Less visibility when things break."
+      },
+      {
+        title: "SaaS API only",
+        body: "You call a vendor interface. Least control. Highest lock-in risk if APIs diverge."
       }
-      window.addEventListener("scroll", onScroll, { passive: true });
-      onScroll();
-    })();
+    ];
+    const cloudRange = document.getElementById("cloud-range");
+    const cloudCard = document.getElementById("cloud-card");
+    function renderCloud() {
+      const item = cloudCopy[Number(cloudRange.value)];
+      cloudCard.innerHTML = "<strong>" + item.title + "</strong><p style='margin:0.35rem 0 0'>" + item.body + " <span class='cite'>(ch. 1, Cloud Versus Self-Hosting)</span></p>";
+      bumpXp("cloud");
+    }
+    cloudRange.addEventListener("input", renderCloud);
+    renderCloud();
+
+    // Decision tree
+    const decisionSteps = [
+      {
+        q: "Do users on different devices already talk over the network?",
+        a: [
+          { t: "Yes — phones, browsers, many clients", r: "The system is already distributed. Plan for timeouts and retries." },
+          { t: "No — one machine could hold it", r: "Distribution is optional so far. Keep asking." }
+        ]
+      },
+      {
+        q: "Must the app survive one machine dying?",
+        a: [
+          { t: "Yes — high availability matters", r: "Redundant nodes can hide some faults. Cost and complexity rise." },
+          { t: "No — short downtime is fine", r: "A single strong node may still win on simplicity." }
+        ]
+      },
+      {
+        q: "Is the data or load bigger than one large machine?",
+        a: [
+          { t: "Yes — it no longer fits", r: "Scale out carefully. More nodes are not always faster." },
+          { t: "No — one box still fits", r: "Chapter 1 advice: do not rush to distribute." }
+        ]
+      }
+    ];
+    let dStep = 0;
+    const dPrompt = document.getElementById("decision-prompt");
+    const dChoices = document.getElementById("decision-choices");
+    const dResult = document.getElementById("decision-result");
+    function renderDecision() {
+      const step = decisionSteps[dStep];
+      dPrompt.textContent = "Prompt " + (dStep + 1) + " of 3 — " + step.q;
+      dChoices.innerHTML = "";
+      dResult.classList.remove("show");
+      step.a.forEach((choice) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice";
+        b.textContent = choice.t;
+        b.addEventListener("click", () => {
+          dResult.textContent = choice.r + " (ch. 1, Distributed Versus Single-Node Systems)";
+          dResult.classList.add("show");
+          if (dStep < decisionSteps.length - 1) {
+            setTimeout(() => { dStep += 1; renderDecision(); }, 700);
+          } else {
+            bumpXp("decide");
+          }
+        });
+        dChoices.appendChild(b);
+      });
+    }
+    renderDecision();
+
+    // Privacy meter
+    let privacyAdds = 0;
+    const privacyMsg = document.getElementById("privacy-msg");
+    document.querySelectorAll("#privacy-meter [data-add]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const bar = btn.parentElement.querySelector("i");
+        bar.style.width = bar.dataset.w + "%";
+        btn.disabled = true;
+        btn.textContent = "Added";
+        privacyAdds += 1;
+        privacyMsg.textContent = privacyAdds + " cost layers revealed.";
+        if (privacyAdds >= 3) bumpXp("privacy");
+      });
+    });
+
+    // Boss quiz
+    const bossItems = [
+      {
+        q: "What is a data-intensive application?",
+        opts: [
+          { t: "One limited mainly by CPU math", ok: false },
+          { t: "One where managing data is a primary challenge", ok: true },
+          { t: "Any app that uses JSON", ok: false }
+        ],
+        why: "Chapter 1 contrasts data-intensive with compute-intensive work."
+      },
+      {
+        q: "A cache of product pages is usually…",
+        opts: [
+          { t: "A system of record", ok: false },
+          { t: "Derived data", ok: true },
+          { t: "Neither, ever", ok: false }
+        ],
+        why: "Derived data can be rebuilt from the authoritative source."
+      },
+      {
+        q: "Microservices mainly help…",
+        opts: [
+          { t: "Tiny teams avoid all complexity", ok: false },
+          { t: "Large orgs reduce coordination between teams", ok: true },
+          { t: "Delete the need for operations", ok: false }
+        ],
+        why: "The chapter calls them a technical solution to a people problem."
+      }
+    ];
+    const boss = document.getElementById("boss-quiz");
+    let bossScore = 0;
+    bossItems.forEach((item, idx) => {
+      const wrap = document.createElement("div");
+      wrap.className = "q";
+      wrap.innerHTML = "<strong>" + (idx + 1) + ". " + item.q + "</strong>";
+      const opts = document.createElement("div");
+      opts.className = "opts";
+      const feedback = document.createElement("div");
+      feedback.className = "feedback";
+      item.opts.forEach((opt) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = opt.t;
+        b.addEventListener("click", () => {
+          if (wrap.dataset.done) return;
+          wrap.dataset.done = "1";
+          if (opt.ok) {
+            bossScore += 1;
+            feedback.textContent = "Correct. " + item.why;
+            celebrateTiny(b);
+          } else {
+            feedback.textContent = "Not quite. " + item.why;
+          }
+          if (bossScore >= 2) bumpXp("boss");
+        });
+        opts.appendChild(b);
+      });
+      wrap.appendChild(opts);
+      wrap.appendChild(feedback);
+      boss.appendChild(wrap);
+    });
+
+    function celebrateTiny(el) {
+      el.style.background = "#e8f6ef";
+      el.style.borderColor = "#0d6b4c";
+    }
   </script>
 </body>
 </html>

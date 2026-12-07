@@ -4,17 +4,18 @@ Produce one self-contained HTML file a beginner can open in a browser. Start fro
 
 ## Required page regions
 
-1. **Header** — source title, authors/year, "Beginner lesson" badge, link to Sources.
-2. **Progress nav** — sticky section list; highlight the active section on scroll.
-3. **Hero learning goals** — 3–5 complete sentences stating what the reader will be able to do.
-4. **Prerequisite glossary** — terms defined before the deep dive.
-5. **Big-picture Mermaid** — one overview diagram with a caption and citation.
-6. **Core sections** — one HTML `<section>` per major idea; include citations.
-7. **Method / argument walkthrough** — stepped animation or numbered reveal.
-8. **Evidence** — charts or tables for reported results (or a clear "no quantitative results" note).
-9. **Check understanding** — questions with hidden answers (`<details>`).
-10. **Remember / limits** — what the source shows and what it does not claim.
-11. **Sources + coverage report**
+Build a **playground**, not a reprinted chapter. Default visible copy per scene: 1–3 short sentences. Move denser explanation into collapsible “Dig deeper” panels.
+
+1. **Hero** — source title, one-line hook, progress/XP style completion meter.
+2. **Scene map** — jump links to interactive beats (not a wall of headings).
+3. **Glossary as interaction** — flip cards, match games, or tap-to-reveal terms (not a long `<dl>` only).
+4. **At least three motion/interaction patterns** among: toggles, pipeline/packet animation, decision tree, spectrum slider, drag/tap classify, live quiz with instant feedback.
+5. **Big-picture diagram** — Mermaid or animated custom graphic with caption + citation.
+6. **Evidence** — charts/tables when the source has numbers; otherwise an interactive comparison of qualitative tables.
+7. **Boss check** — short quiz with immediate feedback (not only `<details>` spoilers).
+8. **Sources + coverage** — can live in a final “Dig deeper” or footer panel; still required.
+
+Avoid scrolling essays. If a section feels like rereading the book, split it into a scene with a control the learner must use.
 
 ## Libraries (CDN is OK)
 

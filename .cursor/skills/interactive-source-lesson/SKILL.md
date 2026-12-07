@@ -21,7 +21,7 @@ Build a **complete, beginner-level interactive HTML lesson** from one research p
 3. **Cite everything teachable.** Every definition, claim, formula, figure meaning, and result needs a citation back to the source location (page, section, or paragraph).
 4. **Absolute beginner audience.** Assume no domain background. Define every technical term on first use.
 5. **Writing style: ASD-STE100-inspired ("std-sse-100") with full English sentences.** Short, clear, complete sentences. No telegraphic fragments. See [references/ste-writing.md](references/ste-writing.md).
-6. **Output is interactive HTML**, not Markdown alone. Include Mermaid diagrams, motion, and charts when they help. See [references/html-lesson-spec.md](references/html-lesson-spec.md) and [assets/lesson-shell.html](assets/lesson-shell.html).
+6. **Output is interactive HTML**, not Markdown alone. Prefer **play-first** scenes over book-like walls of text: flips, toggles, stepped animations, mini-games, and short beats. Put long prose behind “Dig deeper.” See [references/html-lesson-spec.md](references/html-lesson-spec.md) and [assets/lesson-shell.html](assets/lesson-shell.html).
 
 ## When to read supporting files
 
