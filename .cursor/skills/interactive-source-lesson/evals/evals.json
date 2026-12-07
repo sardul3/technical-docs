@@ -1,0 +1,23 @@
+{
+  "skill_name": "interactive-source-lesson",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I am a beginner. Please turn the attached research paper PDF into an interactive HTML lesson with Mermaid architecture diagrams and cited sections. Read every section carefully; do not skim. Write in std-sse-100 style with complete English sentences.",
+      "expected_output": "A self-contained interactive HTML lesson with coverage ledger, inline citations, Mermaid overview, STE-inspired prose, and beginner glossary grounded only in the paper text.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Teach me chapter 3 of this textbook PDF as an interactive HTML study page. Assume I know nothing. Include a step-through animation for the main procedure and graphs if the chapter has numbers. Cite pages.",
+      "expected_output": "HTML lesson scoped to chapter 3 only, with page citations, stepped walkthrough, coverage report listing other chapters as out of scope, and no invented content from other chapters.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Convert https://arxiv.org/abs/1706.03762 into a beginner interactive lesson HTML file. Prefer freshly read tokens over what you remember about Transformers. Line-by-line notes first.",
+      "expected_output": "HTML lesson whose claims and diagram labels match the fetched paper, with bibliography pointing at the arXiv source, and explicit handling of sections via a coverage report.",
+      "files": []
+    }
+  ]
+}
